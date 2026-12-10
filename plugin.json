@@ -1,0 +1,13 @@
+{
+  "name": "agy-powertools-mods-gflow",
+  "displayName": "Google Flow 伴生扩展 (gflow)",
+  "version": "0.4.0",
+  "author": "Crushlyh",
+  "description": "Bridge gflow-cli into Antigravity 2.0 with Powertools proxy coexistence, --no-spend credit guardrails, native panel, overview card, and adapted skills.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "检查 gflow-cli 环境、登录状态与 Veo 积分余额",
+    "用 gflow 生成一张 9:16 的概念图（Nano Banana）",
+    "规划一个多镜头 Veo 视频制作方案并估算积分开销"
+  ]
+}

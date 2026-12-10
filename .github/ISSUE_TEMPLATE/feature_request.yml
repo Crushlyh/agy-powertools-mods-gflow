@@ -1,0 +1,16 @@
+name: Feature Request
+description: 提出新功能建议或界面交互优化想法
+labels: [enhancement]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 需求说明
+      placeholder: "描述你希望新增的功能或交互改进"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 使用场景
+      placeholder: "说明这个功能如何帮助你的 Google Flow 工作流"

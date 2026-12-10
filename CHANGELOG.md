@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to `agy-powertools-mods-gflow` are documented in this file.
+
+## [0.4.0] - 2026-12-10
+
+### Added
+- **macOS Control Center · Liquid Glass Bento Redesign**: Rebuilt all three UI surfaces (`sidecars/gflow/index.html`, titlebar quick preview popover, and right-side overview mini-widget) with aux-pane-first responsive layout (`320px–920px`), `2×2` circular-badge Control Center tiles, custom macOS toggle switches, and zero native `<select>` dropdowns.
+- **Anti-Clip Titlebar Control Center (`native-overview.mjs` `0.6.2`)**: Replaced CSS `position-area` anchor positioning with explicit `-webkit-app-region: no-drag`, viewport-clamped `position: fixed` placement via JS `setProperty(..., 'important')`, `ResizeObserver`, and an inline model accordion picker.
+- **Hot-Reload Default Model Selection**: Added default image and video model pickers synced to `config.json` and hot-injected on MCP `tools/call` in `mcp-launcher.mjs`.
+- **Smart Login State**: Automatically hides login buttons in both the main panel and titlebar popover when `auth.ok` is true.
+- **GitHub Repository & CI Tooling**: Added root `package.json`, `.gitignore`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `scripts/pack-release.mjs`, and GitHub Actions CI + Release workflows.
+
+### Fixed
+- Scrubbed `NODE_TLS_REJECT_UNAUTHORIZED` from spawned `gflow` subprocesses and added 1-second transient retry + clean error formatting in `renewAuthSession()`.
+- Fixed `"domcontentloaded"` truncated login error messages by setting `COLUMNS=240`, stripping Playwright `Call log:` fragments, and mapping common browser/proxy errors to clear Chinese diagnostics.
+- Fixed `0.6.0` popover falling back to top-left `(0, 0)` caused by `inset: auto !important`.
+
+## [0.3.0] - 2026-12-10
+
+### Added
+- Initial titlebar quick preview popover (`titlebarQuickPreview`), snapshot disk cache (`snapshot-cache.json`), zero-subprocess fast paths (`inspectEnvironmentFast`, `listMediaCatalogFast`), `withProfileLock` serialization, headless `getCredits`/`getAuthStatus` enforcement, and `Cache-Control: no-store` on `/`.
+
+## [0.2.0] - 2026-12-09
+
+### Added
+- Fixed `mcp_config.json` `initialize: EOF` by calling `runMcpLauncher()` after dynamic import.
+- Eliminated PowerShell/console windows during `gflow auth login`, added managed login tracking + cancellation, silent `auth renew`, and preserved user `.env` / system proxy when Powertools proxy is disabled.
+
+## [0.1.0] - 2026-12-09
+
+### Added
+- Initial Antigravity 2.0 companion mod for `ffroliva/gflow-cli` with `--no-spend` guardrail, Powertools proxy coexistence, native sidecar UI, optional overview card, and adapted skills.

@@ -1,0 +1,28 @@
+{
+  "name": "agy-powertools-mods-gflow",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Community companion mod bridging gflow-cli into Antigravity 2.0 with a macOS Control Center panel, titlebar quick preview, overview widget, hot-reload model selection, and --no-spend guardrails.",
+  "license": "MIT",
+  "author": "Crushlyh",
+  "homepage": "https://github.com/Crushlyh/agy-powertools-mods-gflow#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Crushlyh/agy-powertools-mods-gflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Crushlyh/agy-powertools-mods-gflow/issues"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "check": "node --check sidecars/gflow/config.mjs && node --check sidecars/gflow/gflow-runner.mjs && node --check sidecars/gflow/main.mjs && node --check sidecars/gflow/mcp-launcher.mjs && node --check sidecars/gflow/native-overview.mjs && node --check sidecars/gflow/overview-launcher.mjs && node --check scripts/install.mjs && node --check scripts/demo-server.mjs && node --check scripts/pack-release.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "demo": "node scripts/demo-server.mjs",
+    "install:plugin": "node scripts/install.mjs",
+    "uninstall:plugin": "node scripts/install.mjs --uninstall",
+    "pack:release": "node scripts/pack-release.mjs"
+  }
+}

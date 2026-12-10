@@ -1,0 +1,2697 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Google Flow (gflow) · Control Center</title>
+  <style>
+    :root {
+      --ap-canvas-light: #f2f2f7;
+      --ap-canvas-dark: #101216;
+      --ap-surface-light: #ffffff;
+      --ap-surface-dark: #1b1e25;
+      --ap-hairline-light: rgba(15, 23, 42, 0.085);
+      --ap-hairline-dark: rgba(255, 255, 255, 0.1);
+      --ap-fg-light: #1d1d1f;
+      --ap-fg-dark: #f5f5f7;
+      --ap-muted-light: #5c6270;
+      --ap-muted-dark: #9aa3b2;
+      --ap-blue-light: #0071e3;
+      --ap-blue-dark: #0a84ff;
+      --ap-ok-light: #16803d;
+      --ap-ok-dark: #30d158;
+      --ap-warn-light: #b45309;
+      --ap-warn-dark: #ff9f0a;
+      --ap-err-light: #dc2626;
+      --ap-err-dark: #ff453a;
+      --ap-indigo-light: #5856d6;
+      --ap-indigo-dark: #5e5ce6;
+      --ap-purple-light: #af52de;
+      --ap-purple-dark: #bf5af2;
+      --ap-thumb-light: rgba(15, 23, 42, 0.22);
+      --ap-thumb-dark: rgba(255, 255, 255, 0.22);
+
+      --ap-canvas: var(--ap-canvas-light);
+      --ap-surface: var(--ap-surface-light);
+      --ap-hairline: var(--ap-hairline-light);
+      --ap-fg: var(--ap-fg-light);
+      --ap-muted: var(--ap-muted-light);
+      --ap-blue: var(--ap-blue-light);
+      --ap-ok: var(--ap-ok-light);
+      --ap-warn: var(--ap-warn-light);
+      --ap-err: var(--ap-err-light);
+      --ap-indigo: var(--ap-indigo-light);
+      --ap-purple: var(--ap-purple-light);
+      --ap-thumb: var(--ap-thumb-light);
+      --ap-specular: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      --ap-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px -4px rgba(0, 0, 0, 0.05);
+      --ap-shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.1), 0 24px 50px -12px rgba(0, 0, 0, 0.18);
+      color-scheme: light dark;
+      scrollbar-gutter: stable;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ap-canvas: var(--ap-canvas-dark);
+        --ap-surface: var(--ap-surface-dark);
+        --ap-hairline: var(--ap-hairline-dark);
+        --ap-fg: var(--ap-fg-dark);
+        --ap-muted: var(--ap-muted-dark);
+        --ap-blue: var(--ap-blue-dark);
+        --ap-ok: var(--ap-ok-dark);
+        --ap-warn: var(--ap-warn-dark);
+        --ap-err: var(--ap-err-dark);
+        --ap-indigo: var(--ap-indigo-dark);
+        --ap-purple: var(--ap-purple-dark);
+        --ap-thumb: var(--ap-thumb-dark);
+        --ap-specular: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+        --ap-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28), 0 10px 24px -6px rgba(0, 0, 0, 0.28);
+        --ap-shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.42), 0 28px 56px -12px rgba(0, 0, 0, 0.62);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --ap-canvas: light-dark(var(--ap-canvas-light), var(--ap-canvas-dark));
+        --ap-surface: light-dark(var(--ap-surface-light), var(--ap-surface-dark));
+        --ap-hairline: light-dark(var(--ap-hairline-light), var(--ap-hairline-dark));
+        --ap-fg: light-dark(var(--ap-fg-light), var(--ap-fg-dark));
+        --ap-muted: light-dark(var(--ap-muted-light), var(--ap-muted-dark));
+        --ap-blue: light-dark(var(--ap-blue-light), var(--ap-blue-dark));
+        --ap-ok: light-dark(var(--ap-ok-light), var(--ap-ok-dark));
+        --ap-warn: light-dark(var(--ap-warn-light), var(--ap-warn-dark));
+        --ap-err: light-dark(var(--ap-err-light), var(--ap-err-dark));
+        --ap-indigo: light-dark(var(--ap-indigo-light), var(--ap-indigo-dark));
+        --ap-purple: light-dark(var(--ap-purple-light), var(--ap-purple-dark));
+        --ap-thumb: light-dark(var(--ap-thumb-light), var(--ap-thumb-dark));
+      }
+    }
+
+    :root {
+      --bg-canvas: var(--background, var(--ap-canvas));
+      --bg-surface: var(--card, var(--ap-surface));
+      --bg-glass: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+      --border-hairline: var(--border, var(--ap-hairline));
+      --fg-main: var(--foreground, var(--ap-fg));
+      --fg-muted: var(--muted-foreground, var(--ap-muted));
+      --accent: var(--ap-blue);
+      --accent-fg: #ffffff;
+      --tone-ok: var(--ap-ok);
+      --tone-warn: var(--ap-warn);
+      --tone-err: var(--ap-err);
+      --tone-indigo: var(--ap-indigo);
+      --tone-purple: var(--ap-purple);
+
+      accent-color: var(--accent);
+      caret-color: var(--accent);
+      scrollbar-color: var(--ap-thumb) transparent;
+      scrollbar-width: thin;
+    }
+
+    ::selection {
+      background: color-mix(in srgb, var(--accent) 26%, transparent);
+      color: var(--fg-main);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 84px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 0.84375rem;
+      line-height: 1.48;
+      background:
+        radial-gradient(640px 260px at 14% -40px, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+        radial-gradient(520px 240px at 92% 10%, color-mix(in srgb, var(--tone-indigo) 9%, transparent), transparent 72%),
+        var(--bg-canvas);
+      background-attachment: fixed;
+      color: var(--fg-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    code {
+      font-size: 0.86em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--fg-main) 7%, transparent);
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      inline-size: 1px !important;
+      block-size: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      inset-block-start: 10px;
+      inset-inline-start: 10px;
+      z-index: 100;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      color: var(--fg-main);
+      border: 2px solid var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    :where(a, button, input, summary):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .ap-icon {
+      inline-size: 15px;
+      block-size: 15px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Slim Single-Row Frosted Header + Full-Width Segmented Dock */
+    .ap-topbar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 30;
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    .ap-topbar-inner {
+      container: topbar / inline-size;
+      inline-size: min(100%, 920px);
+      margin-inline: auto;
+      padding: 9px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ap-header-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    .ap-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-inline-size: 0;
+      flex: 1 1 auto;
+    }
+
+    .ap-brand-mark {
+      inline-size: 26px;
+      block-size: 26px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 24%, var(--bg-surface)), color-mix(in srgb, var(--accent) 11%, var(--bg-surface)));
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border-hairline));
+      color: var(--accent);
+      flex-shrink: 0;
+      box-shadow: var(--ap-specular);
+    }
+
+    .ap-h1 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ap-ver-badge {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      display: none;
+    }
+
+    @container topbar (inline-size >= 430px) {
+      .ap-ver-badge {
+        display: inline;
+      }
+    }
+
+    .ap-top-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ap-circle-btn {
+      inline-size: 29px;
+      block-size: 29px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: color-mix(in srgb, var(--fg-main) 5%, var(--bg-surface));
+      color: var(--fg-main);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--ap-specular);
+      flex-shrink: 0;
+    }
+
+    .ap-circle-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--fg-main) 10%, var(--bg-surface));
+    }
+
+    .ap-circle-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 4-Column Non-Wrapping macOS Segmented Dock */
+    .ap-tablist {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+      padding: 3px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--fg-main) 6.5%, transparent);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .ap-tab {
+      min-block-size: 28px;
+      padding: 4px 6px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--fg-muted);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-inline-size: 0;
+    }
+
+    .ap-tab:hover:not([aria-selected="true"]) {
+      color: var(--fg-main);
+    }
+
+    .ap-tab[aria-selected="true"] {
+      background: var(--bg-surface);
+      color: var(--fg-main);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), var(--ap-specular);
+    }
+
+    .ap-tab-count {
+      font-size: 0.65625rem;
+      font-variant-numeric: tabular-nums;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--fg-main) 8%, transparent);
+      color: var(--fg-muted);
+    }
+
+    /* Main Aux-Pane-First Shell */
+    .ap-shell {
+      container: flow-shell / inline-size;
+      inline-size: min(100%, 920px);
+      margin-inline: auto;
+      padding: 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @container flow-shell (inline-size >= 600px) {
+      .ap-shell {
+        padding: 18px 22px 0;
+        gap: 18px;
+      }
+    }
+
+    .ap-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ap-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      margin-block: 2px 7px;
+      padding-inline: 2px;
+    }
+
+    .ap-h2 {
+      margin: 0;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      color: var(--fg-muted);
+      letter-spacing: -0.005em;
+    }
+
+    /* Pills & Dots */
+    .ap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      border: 1px solid var(--border-hairline);
+      background: color-mix(in srgb, var(--fg-main) 5%, transparent);
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ap-dot {
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .ap-pill.ok {
+      color: var(--tone-ok);
+      border-color: color-mix(in srgb, var(--tone-ok) 32%, transparent);
+      background: color-mix(in srgb, var(--tone-ok) 11%, transparent);
+    }
+
+    .ap-pill.warn {
+      color: var(--tone-warn);
+      border-color: color-mix(in srgb, var(--tone-warn) 36%, transparent);
+      background: color-mix(in srgb, var(--tone-warn) 11%, transparent);
+    }
+
+    .ap-pill.err {
+      color: var(--tone-err);
+      border-color: color-mix(in srgb, var(--tone-err) 36%, transparent);
+      background: color-mix(in srgb, var(--tone-err) 11%, transparent);
+    }
+
+    /* Buttons */
+    .ap-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ap-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-block-size: 30px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: color-mix(in srgb, var(--fg-main) 4%, var(--bg-surface));
+      color: var(--fg-main);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--ap-specular);
+    }
+
+    .ap-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--fg-main) 9%, var(--bg-surface));
+    }
+
+    .ap-btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .ap-btn.ghost:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--fg-main) 7%, transparent);
+    }
+
+    .ap-btn.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .ap-btn.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--accent);
+    }
+
+    .ap-btn.warn {
+      background: color-mix(in srgb, var(--tone-warn) 15%, var(--bg-surface));
+      border-color: color-mix(in srgb, var(--tone-warn) 38%, transparent);
+    }
+
+    .ap-btn.sm {
+      min-block-size: 25px;
+      padding: 2px 9px;
+      font-size: 0.6875rem;
+    }
+
+    .ap-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .ap-btn,
+      .ap-circle-btn,
+      .ap-bento-tile,
+      .ap-model-card,
+      .ap-media-card,
+      .ap-tab,
+      .ap-disclosure-chevron {
+        transition: background-color 150ms ease, border-color 150ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease;
+      }
+      .ap-btn:active:not(:disabled),
+      .ap-circle-btn:active:not(:disabled),
+      .ap-bento-tile:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      @keyframes ap-spin {
+        to { transform: rotate(360deg); }
+      }
+      .ap-spin {
+        animation: ap-spin 0.9s linear infinite;
+      }
+    }
+
+    /* Liquid Glass Bento Surfaces */
+    .ap-hero-bento {
+      border-radius: 18px;
+      border: 1px solid var(--border-hairline);
+      background:
+        linear-gradient(148deg, color-mix(in srgb, var(--accent) 12%, var(--bg-surface)) 0%, color-mix(in srgb, var(--bg-surface) 88%, transparent) 64%);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      box-shadow: var(--ap-shadow-sm), var(--ap-specular);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ap-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ap-quota-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-inline-size: 0;
+    }
+
+    .ap-quota-k {
+      font-size: 0.71875rem;
+      font-weight: 500;
+      color: var(--fg-muted);
+    }
+
+    .ap-quota-num {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg-main);
+    }
+
+    .ap-quota-bar {
+      block-size: 4px;
+      inline-size: 100%;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--fg-main) 9%, transparent);
+      overflow: hidden;
+    }
+
+    .ap-quota-fill {
+      block-size: 100%;
+      inline-size: var(--quota-pct, 0%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--tone-indigo) 75%, var(--accent)));
+      transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ap-identity-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--fg-main) 4.5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border-hairline) 80%, transparent);
+      min-inline-size: 0;
+    }
+
+    .ap-avatar {
+      inline-size: 24px;
+      block-size: 24px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      font-size: 0.71875rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ap-identity-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--fg-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-inline-size: 0;
+      flex: 1 1 auto;
+    }
+
+    .ap-hint {
+      font-size: 0.75rem;
+      color: var(--fg-muted);
+      line-height: 1.45;
+    }
+
+    .ap-prose {
+      font-size: 0.875rem;
+      color: var(--fg-muted);
+      line-height: 1.52;
+    }
+
+    /* macOS Control Center 2x2 Circular Icon Badge Grid */
+    .ap-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    @container flow-shell (inline-size < 300px) {
+      .ap-bento-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ap-bento-tile {
+      border-radius: 16px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      box-shadow: var(--ap-shadow-sm), var(--ap-specular);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: start;
+      font: inherit;
+      color: var(--fg-main);
+      cursor: pointer;
+      min-inline-size: 0;
+    }
+
+    .ap-bento-tile:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--fg-main) 20%, var(--border-hairline));
+      background: color-mix(in srgb, var(--fg-main) 4%, var(--bg-surface));
+    }
+
+    .ap-bento-tile.tone-green {
+      background: color-mix(in srgb, var(--tone-ok) 9%, var(--bg-surface));
+      border-color: color-mix(in srgb, var(--tone-ok) 28%, var(--border-hairline));
+    }
+
+    .ap-bento-tile.tone-amber {
+      background: color-mix(in srgb, var(--tone-warn) 10%, var(--bg-surface));
+      border-color: color-mix(in srgb, var(--tone-warn) 32%, var(--border-hairline));
+    }
+
+    .ap-bento-tile.tone-blue {
+      background: color-mix(in srgb, var(--accent) 9%, var(--bg-surface));
+      border-color: color-mix(in srgb, var(--accent) 28%, var(--border-hairline));
+    }
+
+    .ap-cc-badge {
+      inline-size: 32px;
+      block-size: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .ap-cc-badge.blue { background: var(--accent); }
+    .ap-cc-badge.green { background: var(--tone-ok); }
+    .ap-cc-badge.amber { background: var(--tone-warn); }
+    .ap-cc-badge.indigo { background: var(--tone-indigo); }
+    .ap-cc-badge.purple { background: var(--tone-purple); }
+    .ap-cc-badge.muted {
+      background: color-mix(in srgb, var(--fg-main) 14%, transparent);
+      color: var(--fg-main);
+      box-shadow: none;
+    }
+
+    .ap-bento-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-inline-size: 0;
+      flex: 1 1 auto;
+    }
+
+    .ap-bento-k {
+      font-size: 0.78125rem;
+      font-weight: 600;
+      color: var(--fg-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ap-bento-v {
+      font-size: 0.6875rem;
+      color: var(--fg-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Grouped Lists (macOS Settings Inset Grouped) */
+    .ap-group,
+    .ap-surface {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      box-shadow: var(--ap-shadow-sm), var(--ap-specular);
+      overflow: hidden;
+    }
+
+    .ap-row {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-block-size: 48px;
+    }
+
+    .ap-row + .ap-row {
+      border-block-start: 1px solid var(--border-hairline);
+    }
+
+    .ap-row.field {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+    }
+
+    @container flow-shell (inline-size >= 520px) {
+      .ap-row.field {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .ap-row-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-inline-size: 0;
+      flex: 1 1 auto;
+    }
+
+    .ap-row-title {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--fg-main);
+    }
+
+    .ap-row-control {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      min-inline-size: 0;
+      inline-size: 100%;
+    }
+
+    @container flow-shell (inline-size >= 520px) {
+      .ap-row-control {
+        flex: 0 1 280px;
+        align-items: flex-end;
+      }
+    }
+
+    .ap-input {
+      inline-size: 100%;
+      min-block-size: 32px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+      color: var(--fg-main);
+      font: inherit;
+      font-size: 0.78125rem;
+    }
+
+    .ap-input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ap-input:user-invalid,
+    .ap-input[aria-invalid="true"] {
+      border-color: var(--tone-err);
+    }
+
+    .ap-error-text {
+      font-size: 0.6875rem;
+      color: var(--tone-err);
+    }
+
+    /* Unified Tactile macOS Toggle Switch (Consistent across Chromium/Electron) */
+    .ap-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      inline-size: 42px;
+      block-size: 24px;
+      margin: 0;
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--fg-main) 14%, transparent);
+      background: color-mix(in srgb, var(--fg-main) 20%, transparent);
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .ap-switch::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 2px;
+      inset-inline-start: 2px;
+      inline-size: 18px;
+      block-size: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ap-switch:checked {
+      background: var(--tone-ok);
+      border-color: transparent;
+    }
+
+    .ap-switch:checked::after {
+      transform: translateX(18px);
+    }
+
+    /* Segmented Controls (Responsive wrap-safe) */
+    .ap-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--fg-main) 6.5%, transparent);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .ap-seg.cols2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      inline-size: 160px;
+    }
+
+    .ap-seg-opt {
+      position: relative;
+      min-inline-size: 0;
+    }
+
+    .ap-seg-opt input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      inline-size: 1px;
+      block-size: 1px;
+    }
+
+    .ap-seg-opt label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 26px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 0.71875rem;
+      font-weight: 500;
+      color: var(--fg-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ap-seg-opt input[type="radio"]:checked + label {
+      background: var(--bg-surface);
+      color: var(--fg-main);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), var(--ap-specular);
+    }
+
+    .ap-seg-opt input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Model Selection Bento Cards */
+    .ap-model-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 9px;
+    }
+
+    @container flow-shell (inline-size >= 400px) {
+      .ap-model-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .ap-model-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      color: var(--fg-main);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+      box-shadow: var(--ap-shadow-sm), var(--ap-specular);
+      min-inline-size: 0;
+    }
+
+    .ap-model-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 44%, var(--border-hairline));
+    }
+
+    .ap-model-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 9%, var(--bg-surface));
+      box-shadow: 0 0 0 1px var(--accent), var(--ap-shadow-sm);
+    }
+
+    .ap-model-head {
+      inline-size: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ap-model-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ap-model-check {
+      inline-size: 18px;
+      block-size: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-hairline);
+      display: grid;
+      place-items: center;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .ap-model-card[aria-pressed="true"] .ap-model-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .ap-model-specs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.6875rem;
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* High-Contrast Styled Disclosure (Anti-invisible toggle) */
+    .ap-disclosure {
+      margin-block-start: 10px;
+    }
+
+    .ap-disclosure > summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--fg-main);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: color-mix(in srgb, var(--fg-main) 4%, var(--bg-surface));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ap-disclosure > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ap-disclosure[open] .ap-disclosure-chevron {
+      transform: rotate(90deg);
+    }
+
+    .ap-disclosure[open] > .ap-model-grid {
+      margin-block-start: 9px;
+    }
+
+    /* Profile Rows */
+    .ap-profile-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .ap-profile-row {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78125rem;
+      min-inline-size: 0;
+    }
+
+    .ap-profile-row + .ap-profile-row {
+      border-block-start: 1px solid var(--border-hairline);
+    }
+
+    .ap-profile-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+      flex: 1 1 auto;
+    }
+
+    /* Banners & Code Surface */
+    .ap-banner {
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid color-mix(in srgb, var(--tone-warn) 38%, var(--border-hairline));
+      background: color-mix(in srgb, var(--tone-warn) 11%, var(--bg-surface));
+      font-size: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ap-code {
+      margin: 0;
+      padding: 12px 14px;
+      background: color-mix(in srgb, var(--fg-main) 3.5%, var(--bg-canvas));
+      border-block-start: 1px solid var(--border-hairline);
+      font-size: 0.71875rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--fg-main);
+    }
+
+    /* Media Gallery */
+    .ap-media-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ap-media-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @container flow-shell (inline-size >= 340px) {
+      .ap-media-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container flow-shell (inline-size >= 680px) {
+      .ap-media-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .ap-media-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-hairline);
+      border-radius: 13px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--ap-shadow-sm), var(--ap-specular);
+      min-inline-size: 0;
+    }
+
+    .ap-media-thumb-wrap {
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--fg-main) 5%, var(--bg-canvas));
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--fg-muted);
+      font-size: 0.71875rem;
+    }
+
+    .ap-media-thumb {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ap-media-name {
+      font-size: 0.75rem;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ap-empty {
+      padding: 28px 16px;
+      border-radius: 15px;
+      border: 1px dashed var(--border-hairline);
+      background: var(--bg-glass);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Floating Frosted Save Bar */
+    .ap-save-bar {
+      position: fixed;
+      inset-block-end: 16px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      inline-size: min(460px, calc(100vw - 24px));
+      padding: 8px 9px 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: var(--ap-shadow-lg), var(--ap-specular);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Frosted Dialogs & Toast */
+    dialog.ap-dialog {
+      inline-size: min(420px, calc(100vw - 28px));
+      margin: auto;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-glass);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      color: var(--fg-main);
+      box-shadow: var(--ap-shadow-lg), var(--ap-specular);
+    }
+
+    dialog.ap-dialog[open] {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    dialog.ap-dialog.lightbox {
+      inline-size: min(700px, calc(100vw - 28px));
+    }
+
+    dialog.ap-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(4px);
+    }
+
+    .ap-dialog-h1 {
+      margin: 0;
+      font-size: 0.96875rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .ap-dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-block-start: 4px;
+    }
+
+    .ap-lightbox-img {
+      display: block;
+      max-inline-size: 100%;
+      max-block-size: 60vh;
+      margin-inline: auto;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .ap-toast {
+      position: fixed;
+      inset-block-end: 18px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      color: var(--fg-main);
+      box-shadow: var(--ap-shadow-lg), var(--ap-specular);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-inline-size: min(92vw, 440px);
+      font-size: 0.75rem;
+      z-index: 60;
+    }
+
+    .ap-toast:is(:popover-open, .\:popover-open) {
+      display: inline-flex;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳到主内容</a>
+
+  <header class="ap-topbar">
+    <div class="ap-topbar-inner">
+      <div class="ap-header-row">
+        <div class="ap-brand">
+          <div class="ap-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="14" rx="3.5"></rect>
+              <polygon points="10,8.5 15.5,11 10,13.5" fill="currentColor" stroke="none"></polygon>
+              <line x1="6.5" y1="21" x2="17.5" y2="21"></line>
+            </svg>
+          </div>
+          <h1 id="hdr-title" class="ap-h1">Google Flow</h1>
+          <span id="hdr-version" class="ap-ver-badge">v0.4.0</span>
+          <span id="hdr-gflow-pill" class="ap-pill warn"><span class="ap-dot" aria-hidden="true"></span><span id="hdr-gflow-text">检测中</span></span>
+        </div>
+
+        <div class="ap-top-tools">
+          <button id="btn-refresh-all" type="button" class="ap-circle-btn" title="后台无头同步状态与积分" aria-label="刷新状态与积分">
+            <svg id="btn-refresh-icon" class="ap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+          </button>
+          <button id="btn-open-repo" type="button" class="ap-circle-btn" title="打开 gflow-cli 开源仓库" aria-label="打开仓库">
+            <svg class="ap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 3h7v7"></path>
+              <path d="M10 14L21 3"></path>
+              <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="主功能视图">
+        <div class="ap-tablist" role="tablist" aria-label="面板视图切换">
+          <button id="tab-overview" type="button" role="tab" class="ap-tab" aria-selected="true" aria-controls="panel-overview">概览</button>
+          <button id="tab-models" type="button" role="tab" class="ap-tab" aria-selected="false" aria-controls="panel-models" tabindex="-1">模型</button>
+          <button id="tab-media" type="button" role="tab" class="ap-tab" aria-selected="false" aria-controls="panel-media" tabindex="-1">素材 <span id="tab-media-count" class="ap-tab-count">0</span></button>
+          <button id="tab-network" type="button" role="tab" class="ap-tab" aria-selected="false" aria-controls="panel-network" tabindex="-1">设置</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="ap-shell" tabindex="-1">
+    <div id="mcp-reload-banner" class="ap-banner" role="status" hidden>
+      <span>已更新护栏、代理或环境路径，请重载 <code>agy-gflow</code> MCP 服务使新参数生效。</span>
+      <button id="btn-dismiss-banner" type="button" class="ap-btn sm">知道了</button>
+    </div>
+
+    <!-- View 1: Control Center Overview -->
+    <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="ap-stack">
+      <div class="ap-hero-bento">
+        <div class="ap-hero-top">
+          <div class="ap-quota-col">
+            <span class="ap-quota-k">Veo 积分余额</span>
+            <div id="kpi-credits-val" class="ap-quota-num">-</div>
+            <span id="kpi-credits-meta" class="ap-hint">正在读取缓存...</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span id="kpi-auth-pill" class="ap-pill"><span class="ap-dot" aria-hidden="true"></span><span id="kpi-auth-val">待检测</span></span>
+            <button id="btn-kpi-credits" type="button" class="ap-circle-btn" title="无头刷新 Veo 积分" aria-label="刷新 Veo 积分">
+              <svg class="ap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="ap-quota-bar" aria-hidden="true">
+          <div id="kpi-quota-fill" class="ap-quota-fill"></div>
+        </div>
+
+        <div class="ap-identity-row">
+          <span id="kpi-avatar" class="ap-avatar" aria-hidden="true">G</span>
+          <span id="kpi-auth-meta" class="ap-identity-text">Profile: default</span>
+        </div>
+
+        <div class="ap-actions">
+          <button id="btn-auth-renew" type="button" class="ap-btn" title="后台无头刷新会话，不弹浏览器窗口">静默续期</button>
+          <button id="btn-auth-login" type="button" class="ap-btn primary">登录 Google Flow</button>
+          <button id="btn-auth-check" type="button" class="ap-btn">检查会话</button>
+          <button id="btn-auth-cancel" type="button" class="ap-btn warn" hidden>取消登录</button>
+        </div>
+        <div id="auth-login-status" class="ap-hint" aria-live="polite" hidden></div>
+      </div>
+
+      <!-- 2x2 macOS Control Center Interactive Bento Tiles -->
+      <div class="ap-bento-grid">
+        <button id="tile-no-spend" type="button" class="ap-bento-tile tone-green">
+          <span id="tile-no-spend-badge" class="ap-cc-badge green" aria-hidden="true">
+            <svg class="ap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3z"></path>
+              <polyline points="9.5 12 11.3 13.8 14.8 10.3"></polyline>
+            </svg>
+          </span>
+          <span class="ap-bento-meta">
+            <span class="ap-bento-k">计费护栏</span>
+            <span id="kpi-spend-val" class="ap-bento-v">--no-spend 开启</span>
+          </span>
+        </button>
+
+        <button id="tile-proxy" type="button" class="ap-bento-tile tone-blue">
+          <span id="tile-proxy-badge" class="ap-cc-badge blue" aria-hidden="true">
+            <svg class="ap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"></path>
+            </svg>
+          </span>
+          <span class="ap-bento-meta">
+            <span class="ap-bento-k">代理出口</span>
+            <span id="kpi-proxy-val" class="ap-bento-v">direct</span>
+          </span>
+        </button>
+
+        <button id="tile-img-model" type="button" class="ap-bento-tile">
+          <span class="ap-cc-badge indigo" aria-hidden="true">
+            <svg class="ap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+              <circle cx="8.5" cy="10" r="1.5"></circle>
+              <path d="M21 16l-5-4.5-4.5 4-3-2.5L3 17"></path>
+            </svg>
+          </span>
+          <span class="ap-bento-meta">
+            <span class="ap-bento-k">默认生图</span>
+            <span id="kpi-img-model-val" class="ap-bento-v">nano2</span>
+          </span>
+        </button>
+
+        <button id="tile-vid-model" type="button" class="ap-bento-tile">
+          <span class="ap-cc-badge purple" aria-hidden="true">
+            <svg class="ap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="13" height="12" rx="2.5"></rect>
+              <polygon points="16,10 21,7.5 21,16.5 16,14" fill="currentColor" stroke="none"></polygon>
+            </svg>
+          </span>
+          <span class="ap-bento-meta">
+            <span class="ap-bento-k">默认视频</span>
+            <span id="kpi-vid-model-val" class="ap-bento-v">Flow 默认</span>
+          </span>
+        </button>
+      </div>
+
+      <div id="env-install-wrap" class="ap-surface" hidden>
+        <div style="padding:13px 14px;display:flex;flex-direction:column;gap:4px;">
+          <strong style="font-size:0.84375rem;">尚未检测到 gflow-cli</strong>
+          <span class="ap-hint">请先在终端完成以下安装与首次登录：</span>
+        </div>
+        <pre id="env-install-box" class="ap-code"></pre>
+      </div>
+
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">本地账号 Profile</h2>
+        </div>
+        <div class="ap-group">
+          <ul id="profiles-list" class="ap-profile-list"></ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">Antigravity 原生界面集成</h2>
+          <div class="ap-actions">
+            <span id="ov-attached-text" class="ap-hint">窗口: 0</span>
+            <span id="ov-port-pill" class="ap-pill warn"><span class="ap-dot" aria-hidden="true"></span><span id="ov-port-text">端口未开</span></span>
+          </div>
+        </div>
+        <div class="ap-group">
+          <div class="ap-row">
+            <label for="sw-qp-toggle" class="ap-row-label" style="cursor:pointer;">
+              <span class="ap-row-title">标题栏快捷预览</span>
+              <span class="ap-hint">右上角 Powertools 旁显示控制中心快览浮窗</span>
+            </label>
+            <input id="sw-qp-toggle" class="ap-switch" role="switch" type="checkbox" checked />
+          </div>
+          <div class="ap-row">
+            <label for="sw-ov-toggle" class="ap-row-label" style="cursor:pointer;">
+              <span class="ap-row-title">右侧「概览」小组件</span>
+              <span class="ap-hint">在右侧概览底部注入窄栏桌面小组件</span>
+            </label>
+            <input id="sw-ov-toggle" class="ap-switch" role="switch" type="checkbox" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Models & Guardrails -->
+    <section id="panel-models" role="tabpanel" aria-labelledby="tab-models" class="ap-stack" hidden>
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">默认生图模型（MCP 热生效）</h2>
+          <span id="hint-image-model" class="ap-hint">支持 9:16 / 16:9 / 1:1 / 4:3 / 3:4</span>
+        </div>
+        <div id="image-models-grid" class="ap-model-grid"></div>
+      </div>
+
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">默认视频模型（MCP 热生效）</h2>
+          <span id="hint-video-model" class="ap-hint">支持 9:16 / 16:9</span>
+        </div>
+        <div id="video-models-grid" class="ap-model-grid"></div>
+        <details id="video-retired-disclosure" class="ap-disclosure" hidden>
+          <summary>
+            <span>查看已过下线日期模型（不推荐）</span>
+            <svg class="ap-icon ap-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 6 15 12 9 18"></polyline>
+            </svg>
+          </summary>
+          <div id="video-retired-grid" class="ap-model-grid"></div>
+        </details>
+      </div>
+
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">计费与运行护栏</h2>
+        </div>
+        <div class="ap-group">
+          <div class="ap-row">
+            <label for="cfg-no-spend" class="ap-row-label" style="cursor:pointer;">
+              <span class="ap-row-title">启用 --no-spend 只读保护</span>
+              <span class="ap-hint">开启后 MCP 不注册生图/视频生成工具，防误扣；CLI 生图不受影响</span>
+            </label>
+            <input id="cfg-no-spend" class="ap-switch" role="switch" name="noSpend" type="checkbox" checked />
+          </div>
+          <div class="ap-row field">
+            <div class="ap-row-label">
+              <span class="ap-row-title">生成浏览器模式</span>
+              <span class="ap-hint">非直连生成任务是否显示窗口</span>
+            </div>
+            <div class="ap-seg" role="radiogroup" aria-label="生成浏览器模式">
+              <div class="ap-seg-opt">
+                <input id="vis-auto" type="radio" name="browserVisibility" value="auto" checked />
+                <label for="vis-auto">auto</label>
+              </div>
+              <div class="ap-seg-opt">
+                <input id="vis-headless" type="radio" name="browserVisibility" value="headless" />
+                <label for="vis-headless">headless</label>
+              </div>
+              <div class="ap-seg-opt">
+                <input id="vis-headed" type="radio" name="browserVisibility" value="headed" />
+                <label for="vis-headed">headed</label>
+              </div>
+            </div>
+          </div>
+          <div class="ap-row field">
+            <label for="cfg-max-credits" class="ap-row-label">
+              <span class="ap-row-title">单次积分上限（可选）</span>
+              <span class="ap-hint">注入 <code>GFLOW_CLI_MAX_CREDITS</code>，超限拦截</span>
+            </label>
+            <div class="ap-row-control">
+              <input id="cfg-max-credits" name="maxCredits" class="ap-input" type="text" inputmode="numeric" pattern="^\d+$" autocomplete="off" placeholder="留空不限，如 40" />
+              <span id="err-max-credits" class="ap-error-text" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="ap-row field">
+            <label for="cfg-project" class="ap-row-label">
+              <span class="ap-row-title">固定 Flow 项目 ID</span>
+              <span class="ap-hint">注入 <code>GFLOW_CLI_PROJECT</code>，避免重复建项目</span>
+            </label>
+            <div class="ap-row-control">
+              <input id="cfg-project" name="project" class="ap-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="建议固定一个项目 ID" />
+            </div>
+          </div>
+          <div class="ap-row field">
+            <label for="cfg-profile" class="ap-row-label">
+              <span class="ap-row-title">默认账号 Profile</span>
+              <span class="ap-hint">留空自动解析 gflow 默认账号</span>
+            </label>
+            <div class="ap-row-control">
+              <input id="cfg-profile" name="profile" class="ap-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="留空自动解析" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: Media Gallery -->
+    <section id="panel-media" role="tabpanel" aria-labelledby="tab-media" class="ap-stack" hidden>
+      <div class="ap-media-toolbar">
+        <div class="ap-seg cols2" role="group" aria-label="素材类型筛选">
+          <div class="ap-seg-opt">
+            <input id="media-kind-images" type="radio" name="mediaKind" value="images" checked />
+            <label for="media-kind-images">图片</label>
+          </div>
+          <div class="ap-seg-opt">
+            <input id="media-kind-videos" type="radio" name="mediaKind" value="videos" />
+            <label for="media-kind-videos">视频</label>
+          </div>
+        </div>
+        <span id="media-dir-hint" class="ap-hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-inline-size:100%;">输出目录：默认下载目录</span>
+      </div>
+
+      <div id="media-empty" class="ap-empty" hidden>
+        <strong style="font-size:0.9375rem;">当前输出目录暂无本地素材</strong>
+        <span class="ap-prose">调用 <code>gflow_generate_image</code> 或终端运行 <code>gflow image t2i "..."</code> 后，产物会出现在此目录。</span>
+      </div>
+
+      <div id="media-grid" class="ap-media-grid"></div>
+    </section>
+
+    <!-- View 4: Settings & Network -->
+    <section id="panel-network" role="tabpanel" aria-labelledby="tab-network" class="ap-stack" hidden>
+      <div id="proxy-warning-banner" class="ap-banner" hidden></div>
+
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">代理与单出口联动</h2>
+        </div>
+        <div class="ap-group">
+          <div class="ap-row field">
+            <div class="ap-row-label">
+              <span class="ap-row-title">代理策略</span>
+              <span class="ap-hint">确保 Chrome 与 HTTP 直连共走单出口</span>
+            </div>
+            <div class="ap-seg" role="radiogroup" aria-label="代理策略">
+              <div class="ap-seg-opt">
+                <input id="px-auto" type="radio" name="proxyMode" value="auto" checked />
+                <label for="px-auto">auto 自动</label>
+              </div>
+              <div class="ap-seg-opt">
+                <input id="px-custom" type="radio" name="proxyMode" value="custom" />
+                <label for="px-custom">custom</label>
+              </div>
+              <div class="ap-seg-opt">
+                <input id="px-direct" type="radio" name="proxyMode" value="direct" />
+                <label for="px-direct">direct 直连</label>
+              </div>
+            </div>
+          </div>
+          <div class="ap-row field">
+            <label for="cfg-proxy-url" class="ap-row-label">
+              <span class="ap-row-title">自定义无密码代理地址</span>
+              <span class="ap-hint">仅 custom 生效；不支持 <code>user:pass@</code> 凭据</span>
+            </label>
+            <div class="ap-row-control">
+              <input id="cfg-proxy-url" name="proxyUrl" class="ap-input" type="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="http://127.0.0.1:7890" />
+              <span id="err-proxy-url" class="ap-error-text" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">提交节奏与本地路径</h2>
+        </div>
+        <div class="ap-group">
+          <div class="ap-row field">
+            <label for="cfg-jitter" class="ap-row-label">
+              <span class="ap-row-title">批量间隔抖动（秒）</span>
+              <span class="ap-hint">对应 <code>GFLOW_CLI_JITTER_RANGE</code></span>
+            </label>
+            <div class="ap-row-control">
+              <input id="cfg-jitter" name="jitterRange" class="ap-input" type="text" pattern="^\d{1,4}(-\d{1,4})?$" autocomplete="off" placeholder="例如 10-30" />
+              <span id="err-jitter" class="ap-error-text" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="ap-row field">
+            <label for="cfg-output-dir" class="ap-row-label">
+              <span class="ap-row-title">产物输出目录</span>
+              <span class="ap-hint">对应 <code>GFLOW_CLI_OUTPUT_DIR</code></span>
+            </label>
+            <div class="ap-row-control">
+              <input id="cfg-output-dir" name="outputDir" class="ap-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="默认 ~/Downloads/gflow-cli" />
+            </div>
+          </div>
+          <div class="ap-row field">
+            <label for="cfg-gflow-bin" class="ap-row-label">
+              <span class="ap-row-title">自定义 gflow 路径</span>
+              <span class="ap-hint">留空自动从 PATH 与 uv 探测</span>
+            </label>
+            <div class="ap-row-control">
+              <input id="cfg-gflow-bin" name="gflowBin" class="ap-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="自动探测" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ap-section-head">
+          <h2 class="ap-h2">MCP 启动参数与运行环境</h2>
+          <div class="ap-actions">
+            <span id="env-uv-pill" class="ap-pill">uv: 检测中</span>
+            <span id="mcp-mode-pill" class="ap-pill ok"><span class="ap-dot" aria-hidden="true"></span><span id="mcp-mode-text">只读保护</span></span>
+          </div>
+        </div>
+        <div class="ap-surface">
+          <div class="ap-row">
+            <span id="env-path-text" class="ap-hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">正在检查 gflow-cli 路径...</span>
+            <button id="btn-copy-mcp" type="button" class="ap-btn sm">复制参数</button>
+          </div>
+          <pre id="mcp-preview-code" class="ap-code"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Frosted Save Bar -->
+  <div id="floating-save-bar" class="ap-save-bar" role="region" aria-label="未保存配置操作" hidden>
+    <span class="ap-hint" style="color:var(--fg-main);font-weight:500;">文本配置有未保存修改</span>
+    <div class="ap-actions">
+      <button id="btn-reset-form" type="button" class="ap-btn sm">还原</button>
+      <button id="btn-save-form" type="button" class="ap-btn sm primary">保存</button>
+    </div>
+  </div>
+
+  <!-- Confirmation modal for unlocking --no-spend -->
+  <dialog id="confirm-spend-dialog" class="ap-dialog" aria-labelledby="confirm-spend-title">
+    <h1 id="confirm-spend-title" class="ap-dialog-h1">确认关闭 --no-spend 保护？</h1>
+    <p class="ap-prose" style="margin:0;color:var(--fg-main);">关闭并重载 MCP 服务后，Agent 将可调用 <code>gflow_generate_video</code>、<code>gflow_extend_video</code> 等会消耗你 Google Flow 账户 Veo 积分的工具。</p>
+    <p class="ap-prose" style="margin:0;">建议同时填写「单次积分上限」并固定项目 ID 以控制消耗。</p>
+    <form method="dialog" class="ap-dialog-actions">
+      <button type="submit" value="cancel" class="ap-btn" autofocus>保持保护</button>
+      <button type="submit" value="unlock" class="ap-btn warn">确认允许扣费</button>
+    </form>
+  </dialog>
+
+  <!-- Image Lightbox Modal -->
+  <dialog id="media-preview-dialog" class="ap-dialog lightbox" closedby="any" aria-labelledby="media-preview-title">
+    <h1 id="media-preview-title" class="ap-dialog-h1">素材预览</h1>
+    <div id="media-preview-slot"></div>
+    <div id="media-preview-meta" class="ap-hint" style="word-break:break-all;"></div>
+    <form method="dialog" class="ap-dialog-actions">
+      <button id="btn-lightbox-copy" type="button" class="ap-btn">复制路径</button>
+      <button type="submit" value="close" class="ap-btn primary" autofocus>关闭</button>
+    </form>
+  </dialog>
+
+  <!-- Frosted Capsule Toast -->
+  <div role="region" aria-label="状态通知">
+    <div id="gflow-toast" popover="manual" class="ap-toast">
+      <span id="gflow-toast-text"></span>
+      <button id="gflow-toast-close" type="button" class="ap-btn sm ghost" popovertarget="gflow-toast" popovertargetaction="hide">关闭</button>
+    </div>
+  </div>
+  <div id="gflow-live" class="visually-hidden" aria-live="polite"></div>
+
+  <script type="module">
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dlg); });
+        dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dlg)) dlg.close(); });
+      }
+    }
+
+    const callApi = async (endpoint, body = undefined) => {
+      const fetcher = window.sidecar && typeof window.sidecar.fetch === 'function'
+        ? (p, o) => window.sidecar.fetch(p, o)
+        : (p, o) => fetch(p, o);
+      const res = await fetcher(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body ?? {}),
+      });
+      return await res.json();
+    };
+
+    function el(tag, attrs = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === 'className') node.className = v;
+        else if (k === 'text') node.textContent = String(v);
+        else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (k === 'disabled' || k === 'hidden') node[k] = Boolean(v);
+        else node.setAttribute(k, String(v));
+      }
+      for (const child of children.flat()) {
+        if (child === undefined || child === null || child === false) continue;
+        node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+      }
+      return node;
+    }
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function svgIcon(kind) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', 'ap-icon');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.85');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const add = (tag, attrs) => {
+        const shape = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) shape.setAttribute(k, v);
+        svg.appendChild(shape);
+      };
+      if (kind === 'eye') {
+        add('path', { d: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z' });
+        add('circle', { cx: '12', cy: '12', r: '2.5' });
+      } else if (kind === 'copy') {
+        add('rect', { x: '9', y: '9', width: '11', height: '11', rx: '2' });
+        add('path', { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' });
+      } else if (kind === 'check') {
+        add('polyline', { points: '6 12.5 10.2 16.5 18 8.5' });
+      } else if (kind === 'shield') {
+        add('path', { d: 'M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3z' });
+        add('polyline', { points: '9.5 12 11.3 13.8 14.8 10.3' });
+      } else if (kind === 'flame') {
+        add('path', { d: 'M12 2.5c2.8 3.2 5.5 6.2 5.5 10a5.5 5.5 0 1 1-11 0c0-2.1 1-4.1 2.4-5.7.3 1.7 1.3 2.7 2.5 2.7 0-2.5.4-4.7.6-7z' });
+      }
+      return svg;
+    }
+
+    const state = {
+      snapshot: null,
+      savedConfig: null,
+      dirty: false,
+      saving: false,
+      loading: false,
+      activeTab: 'overview',
+      mediaKind: 'images',
+      mediaItems: [],
+      previews: new Map(),
+      lightboxPath: '',
+      loginState: null,
+      renewing: false,
+      lastHandledLoginId: 0,
+    };
+    let loginPollTimer = null;
+
+    const elNoSpend = document.getElementById('cfg-no-spend');
+    const elMaxCredits = document.getElementById('cfg-max-credits');
+    const elProject = document.getElementById('cfg-project');
+    const elProfile = document.getElementById('cfg-profile');
+    const elProxyUrl = document.getElementById('cfg-proxy-url');
+    const elJitter = document.getElementById('cfg-jitter');
+    const elOutputDir = document.getElementById('cfg-output-dir');
+    const elGflowBin = document.getElementById('cfg-gflow-bin');
+    const swQpToggle = document.getElementById('sw-qp-toggle');
+    const swOvToggle = document.getElementById('sw-ov-toggle');
+    const floatingSaveBar = document.getElementById('floating-save-bar');
+    const confirmSpendDialog = document.getElementById('confirm-spend-dialog');
+    const mediaPreviewDialog = document.getElementById('media-preview-dialog');
+    const toastEl = document.getElementById('gflow-toast');
+    const toastTextEl = document.getElementById('gflow-toast-text');
+    const liveEl = document.getElementById('gflow-live');
+    let toastTimer = null;
+
+    function announceToast(message) {
+      if (document.querySelector('dialog[open]')) return;
+      toastTextEl.textContent = message;
+      if (typeof document.ariaNotify === 'function') {
+        document.ariaNotify(message);
+      } else {
+        liveEl.textContent = message;
+      }
+      if (typeof toastEl.showPopover === 'function') {
+        try {
+          if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+        } catch {
+          toastEl.classList.add(':popover-open');
+        }
+      } else {
+        toastEl.classList.add(':popover-open');
+      }
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (!toastEl.contains(document.activeElement)) hideToast();
+      }, 3200);
+    }
+
+    function hideToast() {
+      clearTimeout(toastTimer);
+      if (typeof toastEl.hidePopover === 'function') {
+        try {
+          if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+        } catch {
+          toastEl.classList.remove(':popover-open');
+        }
+      } else {
+        toastEl.classList.remove(':popover-open');
+      }
+    }
+
+    document.getElementById('gflow-toast-close').addEventListener('click', () => hideToast());
+
+    function getRadioValue(name) {
+      return document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+    }
+
+    function setRadioValue(name, value) {
+      const target = document.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+      if (target) target.checked = true;
+    }
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function primaryModelAlias(m) {
+      return (Array.isArray(m?.aliases) && m.aliases[0]) ? m.aliases[0] : (m?.name || '');
+    }
+
+    function formatClockTime(ts) {
+      const n = Number(ts);
+      if (!Number.isFinite(n) || n <= 0) return '';
+      const d = new Date(n);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function readTextDraftValues() {
+      const maxRaw = elMaxCredits.value.trim();
+      return {
+        maxCredits: maxRaw === '' ? null : Number(maxRaw),
+        project: elProject.value.trim(),
+        profile: elProfile.value.trim(),
+        proxyMode: getRadioValue('proxyMode') || 'auto',
+        proxyUrl: elProxyUrl.value.trim(),
+        jitterRange: elJitter.value.trim(),
+        outputDir: elOutputDir.value.trim(),
+        gflowBin: elGflowBin.value.trim(),
+      };
+    }
+
+    function applyConfigToControls(cfg, { preserveDirtyText = false } = {}) {
+      if (!cfg) return;
+      state.savedConfig = { ...cfg };
+      elNoSpend.checked = cfg.noSpend !== false;
+      setRadioValue('browserVisibility', cfg.browserVisibility || 'auto');
+      setRadioValue('proxyMode', cfg.proxyMode || 'auto');
+      if (!preserveDirtyText) {
+        elMaxCredits.value = cfg.maxCredits ?? '';
+        elProject.value = cfg.project || '';
+        elProfile.value = cfg.profile || '';
+        elProxyUrl.value = cfg.proxyUrl || '';
+        elJitter.value = cfg.jitterRange || '';
+        elOutputDir.value = cfg.outputDir || '';
+        elGflowBin.value = cfg.gflowBin || '';
+        clearAllFieldErrors();
+        setDirty(false);
+      }
+      syncFormInteractivity();
+    }
+
+    function setDirty(flag) {
+      state.dirty = Boolean(flag);
+      floatingSaveBar.hidden = !state.dirty;
+    }
+
+    function setFieldError(inputEl, errEl, msg) {
+      if (!errEl) return;
+      errEl.textContent = msg;
+      if (msg) {
+        inputEl.setCustomValidity(msg);
+        inputEl.setAttribute('aria-invalid', 'true');
+      } else {
+        inputEl.setCustomValidity('');
+        inputEl.removeAttribute('aria-invalid');
+      }
+    }
+
+    function clearAllFieldErrors() {
+      setFieldError(elMaxCredits, document.getElementById('err-max-credits'), '');
+      setFieldError(elProxyUrl, document.getElementById('err-proxy-url'), '');
+      setFieldError(elJitter, document.getElementById('err-jitter'), '');
+    }
+
+    function validateField(inputEl) {
+      if (inputEl === elMaxCredits) {
+        const val = elMaxCredits.value.trim();
+        const err = document.getElementById('err-max-credits');
+        if (val && (!/^\d+$/.test(val) || Number(val) <= 0)) {
+          setFieldError(elMaxCredits, err, '请输入正整数（如 40），或留空不限');
+          return false;
+        }
+        setFieldError(elMaxCredits, err, '');
+        return true;
+      }
+      if (inputEl === elProxyUrl) {
+        const err = document.getElementById('err-proxy-url');
+        const val = elProxyUrl.value.trim();
+        if (getRadioValue('proxyMode') !== 'custom' || !val) {
+          setFieldError(elProxyUrl, err, '');
+          return true;
+        }
+        try {
+          const parsed = new URL(val);
+          if (!['http:', 'https:', 'socks5:', 'socks5h:'].includes(parsed.protocol)) {
+            setFieldError(elProxyUrl, err, '仅支持 http / https / socks5 / socks5h 协议');
+            return false;
+          }
+          if (parsed.username || parsed.password) {
+            setFieldError(elProxyUrl, err, 'gflow-cli 不支持带 user:pass@ 凭据的代理');
+            return false;
+          }
+        } catch {
+          setFieldError(elProxyUrl, err, '请输入有效代理地址，例如 http://127.0.0.1:7890');
+          return false;
+        }
+        setFieldError(elProxyUrl, err, '');
+        return true;
+      }
+      if (inputEl === elJitter) {
+        const val = elJitter.value.trim();
+        const err = document.getElementById('err-jitter');
+        if (val && !/^\d{1,4}(-\d{1,4})?$/.test(val)) {
+          setFieldError(elJitter, err, '格式示例：10-30 或 15');
+          return false;
+        }
+        setFieldError(elJitter, err, '');
+        return true;
+      }
+      return true;
+    }
+
+    async function savePartialConfig(patch, toastMsg = '') {
+      if (state.saving) return false;
+      state.saving = true;
+      try {
+        const res = await callApi('/api/config/save', patch);
+        if (!res?.ok) {
+          announceToast('保存失败：' + (res?.error || '参数无效'));
+          return false;
+        }
+        if (state.snapshot) {
+          state.snapshot.config = res.config;
+          state.snapshot.proxy = res.proxy;
+        }
+        applyConfigToControls(res.config, { preserveDirtyText: state.dirty });
+        renderChrome();
+        if (res.mcpReloadRequired) {
+          document.getElementById('mcp-reload-banner').hidden = false;
+        }
+        if (toastMsg) announceToast(toastMsg);
+        return true;
+      } finally {
+        state.saving = false;
+      }
+    }
+
+    function updateMcpPreview() {
+      const cfg = state.snapshot?.config || state.savedConfig || {};
+      const draft = readTextDraftValues();
+      const proxy = state.snapshot?.proxy || {};
+      const noSpendOn = elNoSpend.checked;
+      const vis = getRadioValue('browserVisibility') || 'auto';
+      const lines = [
+        `cmd: gflow mcp run${noSpendOn ? ' --no-spend' : ''}`,
+        `GFLOW_CLI_BROWSER_VISIBILITY=${vis}`,
+      ];
+      if (draft.maxCredits) lines.push(`GFLOW_CLI_MAX_CREDITS=${draft.maxCredits}`);
+      if (draft.project) lines.push(`GFLOW_CLI_PROJECT=${draft.project}`);
+      if (cfg.imageModel) lines.push(`default_image_model=${cfg.imageModel}`);
+      if (cfg.videoModel) lines.push(`default_video_model=${cfg.videoModel}`);
+      if (draft.jitterRange) lines.push(`GFLOW_CLI_JITTER_RANGE=${draft.jitterRange}`);
+
+      let previewProxy = '';
+      if (draft.proxyMode === 'custom') previewProxy = draft.proxyUrl;
+      else if (draft.proxyMode === 'auto') previewProxy = proxy.powertoolsDetected ? (proxy.powertoolsDisplayUrl || proxy.displayUrl) : (proxy.displayUrl || '');
+      if (previewProxy) {
+        lines.push(`GFLOW_CLI_BROWSER_PROXY=${previewProxy}`);
+        lines.push(`HTTPS_PROXY=${previewProxy}`);
+      } else {
+        lines.push('PROXY=(direct)');
+      }
+
+      document.getElementById('mcp-preview-code').textContent = lines.join('\n');
+      const pill = document.getElementById('mcp-mode-pill');
+      pill.className = 'ap-pill ' + (noSpendOn ? 'ok' : 'warn');
+      document.getElementById('mcp-mode-text').textContent = noSpendOn ? '只读保护' : '允许扣费';
+    }
+
+    function syncFormInteractivity() {
+      elProxyUrl.disabled = getRadioValue('proxyMode') !== 'custom';
+      updateMcpPreview();
+    }
+
+    function renderModelCards() {
+      const models = state.snapshot?.models || {};
+      const cfg = state.snapshot?.config || state.savedConfig || {};
+      const selImg = cfg.imageModel || '';
+      const selVid = cfg.videoModel || '';
+      const imgList = Array.isArray(models?.image?.models) ? models.image.models : [];
+      const vidList = Array.isArray(models?.video?.models) ? models.video.models : [];
+      const imgAspects = (models?.image?.aspects || []).map((a) => a.ratio).filter(Boolean).join(' / ') || '9:16 / 16:9 / 1:1 / 4:3 / 3:4';
+      const vidAspects = (models?.video?.aspects || []).map((a) => a.ratio).filter(Boolean).join(' / ') || '9:16 / 16:9';
+
+      document.getElementById('hint-image-model').textContent = `支持 ${imgAspects}`;
+      document.getElementById('hint-video-model').textContent = `支持 ${vidAspects}`;
+
+      const makeCard = ({ title, subtitle, value, selected, retired = false, onSelect }) => {
+        return el('button', {
+          type: 'button',
+          className: 'ap-model-card',
+          'aria-pressed': String(selected),
+          onClick: onSelect,
+        },
+          el('div', { className: 'ap-model-head' },
+            el('span', { className: 'ap-model-title', text: title, title }),
+            el('span', { className: 'ap-model-check' }, svgIcon('check')),
+          ),
+          el('div', { className: 'ap-model-specs' },
+            value ? el('code', { text: value }) : el('span', { text: 'auto' }),
+            el('span', { text: subtitle }),
+            retired ? el('span', { className: 'ap-pill warn', text: '已下线' }) : null,
+          ),
+        );
+      };
+
+      const imgCards = [
+        makeCard({
+          title: '跟随 gflow 默认',
+          subtitle: 'Nano Banana 2.1 (nano2)',
+          value: '',
+          selected: selImg === '',
+          onSelect: () => { void savePartialConfig({ imageModel: '' }, '生图模型已切为 gflow 默认（MCP 热生效）'); },
+        }),
+        ...imgList.map((m) => {
+          const val = primaryModelAlias(m);
+          const lbl = String(m.label || m.name || val).replace(/\s*\(labs last showed[^)]*\)/i, '');
+          return makeCard({
+            title: lbl,
+            subtitle: `参考图 <= ${m.ref_cap ?? '?'} 张`,
+            value: val,
+            selected: selImg === val || selImg === m.name,
+            onSelect: () => { void savePartialConfig({ imageModel: val }, `生图模型已切为 ${val}（MCP 热生效）`); },
+          });
+        }),
+      ];
+      document.getElementById('image-models-grid').replaceChildren(...imgCards);
+
+      const today = getTodayIsoDate();
+      const activeCards = [
+        makeCard({
+          title: '跟随 Flow 默认',
+          subtitle: 'i2v 默认 veo-lite',
+          value: '',
+          selected: selVid === '',
+          onSelect: () => { void savePartialConfig({ videoModel: '' }, '视频模型已切为 Flow 默认（MCP 热生效）'); },
+        }),
+      ];
+      const retiredCards = [];
+
+      for (const m of vidList) {
+        const val = primaryModelAlias(m);
+        const retired = Boolean(m.retires_on && m.retires_on <= today);
+        const durs = Array.isArray(m.durations) && m.durations.length
+          ? (m.durations.length > 4 ? `${m.durations[0]}-${m.durations[m.durations.length - 1]}s` : `${m.durations.join('/')}s`)
+          : `<=${m.max_duration ?? '?'}s`;
+        const card = makeCard({
+          title: val,
+          subtitle: `${durs} · 参考图 <= ${m.ref_cap ?? '?'} 张${retired ? ` · ${m.retires_on} 下线` : ''}`,
+          value: m.name,
+          selected: selVid === val || selVid === m.name,
+          retired,
+          onSelect: () => { void savePartialConfig({ videoModel: val }, `视频模型已切为 ${val}（MCP 热生效）`); },
+        });
+        if (retired) retiredCards.push(card);
+        else activeCards.push(card);
+      }
+
+      document.getElementById('video-models-grid').replaceChildren(...activeCards);
+      const retiredDisclosure = document.getElementById('video-retired-disclosure');
+      retiredDisclosure.hidden = retiredCards.length === 0;
+      document.getElementById('video-retired-grid').replaceChildren(...retiredCards);
+    }
+
+    function renderAuthControls() {
+      const env = state.snapshot?.environment || {};
+      const profiles = Array.isArray(state.snapshot?.profiles) ? state.snapshot.profiles : [];
+      const login = state.loginState || state.snapshot?.login || null;
+      const isLoggingIn = login?.status === 'running';
+      const isLoggedIn = Boolean(state.snapshot?.auth?.ok);
+
+      const btnLogin = document.getElementById('btn-auth-login');
+      const btnRenew = document.getElementById('btn-auth-renew');
+      const btnCheck = document.getElementById('btn-auth-check');
+      const btnCancel = document.getElementById('btn-auth-cancel');
+      const statusEl = document.getElementById('auth-login-status');
+
+      btnLogin.hidden = isLoggedIn && !isLoggingIn;
+      btnLogin.disabled = !env.gflowFound || isLoggingIn || state.renewing || isLoggedIn;
+      btnLogin.textContent = isLoggingIn ? '等待 Chrome 登录...' : '登录 Google Flow';
+
+      btnRenew.disabled = !env.gflowFound || profiles.length === 0 || isLoggingIn || state.renewing;
+      btnRenew.textContent = state.renewing ? '续期中...' : '静默续期';
+
+      btnCheck.disabled = !env.gflowFound || isLoggingIn || state.renewing;
+      btnCancel.hidden = !isLoggingIn;
+
+      const showMsg = Boolean(login?.message) && ['running', 'succeeded', 'failed', 'cancelled'].includes(login?.status);
+      statusEl.hidden = !showMsg;
+      statusEl.textContent = showMsg ? login.message : '';
+      statusEl.style.color = login?.status === 'failed'
+        ? 'var(--tone-err)'
+        : (login?.status === 'succeeded' ? 'var(--tone-ok)' : '');
+    }
+
+    function renderChrome() {
+      const snap = state.snapshot;
+      if (!snap) return;
+      const env = snap.environment || {};
+      const auth = snap.auth || {};
+      const credits = snap.credits || {};
+      const proxy = snap.proxy || {};
+      const ov = snap.overview || {};
+      const cfg = snap.config || {};
+
+      document.getElementById('hdr-version').textContent = 'v' + (snap.manifest?.version || '0.4.0');
+      const gflowPill = document.getElementById('hdr-gflow-pill');
+      gflowPill.className = 'ap-pill ' + (env.gflowFound ? 'ok' : 'warn');
+      gflowPill.title = env.gflowFound ? (`gflow ${env.gflowVersion || 'ready'} · ${env.gflowPath || ''}`) : '未检测到 gflow-cli';
+      document.getElementById('hdr-gflow-text').textContent = env.gflowFound ? ('gflow ' + (env.gflowVersion || 'ready')) : '未安装';
+
+      const creditRaw = credits?.data?.credits ?? credits?.data?.total_credits;
+      const creditNum = Number(creditRaw);
+      document.getElementById('kpi-credits-val').textContent = creditRaw !== undefined && creditRaw !== null ? String(creditRaw) : '-';
+      const pct = Number.isFinite(creditNum) ? Math.max(4, Math.min(100, Math.round((creditNum / 2000) * 100))) : 0;
+      document.getElementById('kpi-quota-fill').style.setProperty('--quota-pct', pct + '%');
+
+      if (state.loading && !(credits?.ok)) {
+        document.getElementById('kpi-credits-meta').textContent = '后台无头同步配额中...';
+      } else if (credits?.ok) {
+        const t = formatClockTime(credits.updatedAt);
+        document.getElementById('kpi-credits-meta').textContent =
+          '实时配额' + (t ? ` · 更新于 ${t}` : '') + (state.loading ? '（刷新中）' : '');
+      } else {
+        document.getElementById('kpi-credits-meta').textContent = credits?.error || '点击右上角刷新配额';
+      }
+
+      const authPill = document.getElementById('kpi-auth-pill');
+      authPill.className = 'ap-pill ' + (!env.gflowFound ? 'warn' : (auth.ok ? 'ok' : (state.loading ? '' : 'err')));
+      document.getElementById('kpi-auth-val').textContent = !env.gflowFound ? '未安装' : (auth.ok ? '已登录' : (state.loading ? '同步中' : '需登录'));
+
+      const activeProfile = cfg.profile || auth?.status?.profile || (snap.profiles || [])[0]?.name || 'default';
+      const activeEmail = auth?.status?.user_email || (snap.profiles || []).find((p) => p.name === activeProfile)?.account || '';
+      const idText = activeEmail ? `${activeProfile} · ${activeEmail}` : `Profile: ${activeProfile}`;
+      const idEl = document.getElementById('kpi-auth-meta');
+      idEl.textContent = idText;
+      idEl.title = idText;
+      document.getElementById('kpi-avatar').textContent = (activeEmail || activeProfile || 'G').charAt(0).toUpperCase();
+
+      // Update Control Center 2x2 Bento Tiles
+      const noSpendOn = cfg.noSpend !== false;
+      const spendTile = document.getElementById('tile-no-spend');
+      const spendBadge = document.getElementById('tile-no-spend-badge');
+      spendTile.className = 'ap-bento-tile ' + (noSpendOn ? 'tone-green' : 'tone-amber');
+      spendBadge.className = 'ap-cc-badge ' + (noSpendOn ? 'green' : 'amber');
+      spendBadge.replaceChildren(svgIcon(noSpendOn ? 'shield' : 'flame'));
+      document.getElementById('kpi-spend-val').textContent = noSpendOn
+        ? '--no-spend 开启'
+        : (cfg.maxCredits ? (`允许扣费 · 上限 ${cfg.maxCredits}`) : '允许 Veo 扣费');
+
+      const proxyTile = document.getElementById('tile-proxy');
+      const proxyBadge = document.getElementById('tile-proxy-badge');
+      proxyTile.className = 'ap-bento-tile ' + (proxy.url ? 'tone-blue' : '');
+      proxyBadge.className = 'ap-cc-badge ' + (proxy.url ? 'blue' : 'muted');
+      const proxyDisplay = proxy.url ? (proxy.displayUrl || proxy.source) : '直连 (direct)';
+      const proxyEl = document.getElementById('kpi-proxy-val');
+      proxyEl.textContent = proxyDisplay;
+      proxyEl.title = proxy.url ? `${proxy.source}: ${proxy.displayUrl}` : '未启用代理';
+
+      document.getElementById('kpi-img-model-val').textContent = cfg.imageModel || 'nano2 (默认)';
+      document.getElementById('kpi-vid-model-val').textContent = cfg.videoModel || 'Flow 默认';
+
+      const installWrap = document.getElementById('env-install-wrap');
+      installWrap.hidden = Boolean(env.gflowFound);
+      document.getElementById('env-install-box').textContent = (env.installCommands || []).join('\n');
+
+      const pxWarn = document.getElementById('proxy-warning-banner');
+      pxWarn.textContent = proxy.warning || '';
+      pxWarn.hidden = !proxy.warning;
+
+      document.getElementById('env-uv-pill').textContent = 'uv: ' + (env.uvFound ? (env.uvVersion || '已安装') : '未检测到');
+      const pathEl = document.getElementById('env-path-text');
+      pathEl.textContent = env.gflowFound ? `可执行：${env.gflowPath}` : '尚未检测到 gflow-cli';
+      pathEl.title = env.gflowPath || '';
+
+      const profilesList = document.getElementById('profiles-list');
+      const profiles = Array.isArray(snap.profiles) ? snap.profiles : [];
+      if (profiles.length === 0) {
+        profilesList.replaceChildren(el('li', { className: 'ap-profile-row ap-hint', text: '暂未检测到已登录的 Chrome Profile。' }));
+      } else {
+        profilesList.replaceChildren(
+          ...profiles.map((p) => {
+            const fullName = p.name + (p.account ? ` · ${p.account}` : '');
+            const dot = el('span', { className: 'ap-dot', 'aria-hidden': 'true' });
+            dot.style.color = p.hasMismatch ? 'var(--tone-err)' : 'var(--tone-ok)';
+            return el('li', { className: 'ap-profile-row' },
+              el('span', { className: 'ap-profile-name', title: fullName },
+                dot,
+                el('span', { text: fullName, style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' }),
+              ),
+              el('span', { className: 'ap-pill', text: p.strategy || 'chrome' }),
+            );
+          })
+        );
+      }
+
+      const portPill = document.getElementById('ov-port-pill');
+      portPill.className = 'ap-pill ' + (ov.portFound ? 'ok' : 'warn');
+      document.getElementById('ov-port-text').textContent = ov.portFound ? '调试端口就绪' : '端口未开';
+      document.getElementById('ov-attached-text').textContent = `窗口: ${ov.attachedCount || 0}`;
+      swQpToggle.checked = ov.quickPreviewEnabled !== false;
+      swOvToggle.checked = Boolean(ov.enabled);
+
+      renderAuthControls();
+      renderModelCards();
+      updateMcpPreview();
+      renderMedia();
+    }
+
+    function renderMedia() {
+      const items = Array.isArray(state.mediaItems) ? state.mediaItems : [];
+      document.getElementById('tab-media-count').textContent = String(items.length);
+      const outputDir = state.snapshot?.media?.outputDir || state.snapshot?.environment?.outputDir || '';
+      const dirEl = document.getElementById('media-dir-hint');
+      dirEl.textContent = `目录：${outputDir || '默认下载目录'}`;
+      dirEl.title = outputDir || '';
+
+      document.getElementById('media-empty').hidden = items.length > 0;
+      const gridEl = document.getElementById('media-grid');
+      gridEl.replaceChildren(
+        ...items.slice(0, 24).map((item) => {
+          const filePath = item.local_path || item.path || '';
+          const previewUrl = filePath ? state.previews.get(filePath) : '';
+          const label = item.filename || (filePath ? filePath.split(/[\\/]/).pop() : '') || item.id || 'media';
+
+          const thumbWrap = el('div', { className: 'ap-media-thumb-wrap' },
+            previewUrl
+              ? el('img', { className: 'ap-media-thumb', src: previewUrl, alt: label })
+              : el('span', { text: state.mediaKind === 'videos' ? '视频资产' : '点击预览' })
+          );
+
+          const meta = el('div', { style: 'display:flex;flex-direction:column;gap:2px;min-inline-size:0;' },
+            el('div', { className: 'ap-media-name', text: label, title: label }),
+            item.id ? el('div', { className: 'ap-hint', text: 'UUID: ' + item.id, style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' }) : null,
+          );
+
+          const actionRow = el('div', { className: 'ap-actions' },
+            state.mediaKind === 'images' && filePath
+              ? el('button', {
+                  type: 'button',
+                  className: 'ap-btn sm',
+                  'aria-label': `预览 ${label}`,
+                  onClick: () => { void openMediaPreview(item); },
+                }, svgIcon('eye'), el('span', { text: previewUrl ? '放大' : '预览' }))
+              : null,
+            filePath
+              ? el('button', {
+                  type: 'button',
+                  className: 'ap-btn sm',
+                  'aria-label': `复制路径 ${label}`,
+                  onClick: () => {
+                    navigator.clipboard?.writeText(filePath);
+                    announceToast(`已复制 ${label} 路径`);
+                  },
+                }, svgIcon('copy'), el('span', { text: '复制' }))
+              : null,
+          );
+
+          return el('article', { className: 'ap-media-card' }, thumbWrap, meta, actionRow);
+        })
+      );
+    }
+
+    async function openMediaPreview(item) {
+      const filePath = item.local_path || item.path || '';
+      const label = item.filename || '素材预览';
+      let url = state.previews.get(filePath);
+      if (!url) {
+        const res = await callApi('/api/media/preview', { filePath });
+        if (!res?.ok || !res.dataUrl) {
+          announceToast('预览不可用：' + (res?.reason || 'error'));
+          return;
+        }
+        url = res.dataUrl;
+        state.previews.set(filePath, url);
+        renderMedia();
+      }
+      state.lightboxPath = filePath;
+      document.getElementById('media-preview-title').textContent = label;
+      const previewImg = el('img', { className: 'ap-lightbox-img', src: url, alt: label });
+      document.getElementById('media-preview-slot').replaceChildren(previewImg);
+      document.getElementById('media-preview-meta').textContent = (item.id ? `UUID: ${item.id} · ` : '') + filePath;
+      mediaPreviewDialog.showModal();
+    }
+
+    mediaPreviewDialog.addEventListener('close', () => {
+      document.getElementById('media-preview-slot').replaceChildren();
+    });
+
+    document.getElementById('btn-lightbox-copy').addEventListener('click', () => {
+      if (!state.lightboxPath) return;
+      navigator.clipboard?.writeText(state.lightboxPath);
+      announceToast('已复制素材路径');
+    });
+
+    const tabOrder = ['overview', 'models', 'media', 'network'];
+    function activateTab(tabName) {
+      if (!tabOrder.includes(tabName)) return;
+      state.activeTab = tabName;
+      for (const name of tabOrder) {
+        const isCurrent = name === tabName;
+        const tabEl = document.getElementById(`tab-${name}`);
+        const panelEl = document.getElementById(`panel-${name}`);
+        tabEl.setAttribute('aria-selected', String(isCurrent));
+        tabEl.tabIndex = isCurrent ? 0 : -1;
+        panelEl.hidden = !isCurrent;
+      }
+    }
+
+    for (const name of tabOrder) {
+      document.getElementById(`tab-${name}`).addEventListener('click', () => activateTab(name));
+    }
+
+    document.querySelector('.ap-tablist').addEventListener('keydown', (e) => {
+      const idx = tabOrder.indexOf(state.activeTab);
+      if (idx < 0) return;
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabOrder[(idx + 1) % tabOrder.length];
+      else if (e.key === 'ArrowLeft') next = tabOrder[(idx - 1 + tabOrder.length) % tabOrder.length];
+      else if (e.key === 'Home') next = tabOrder[0];
+      else if (e.key === 'End') next = tabOrder[tabOrder.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      activateTab(next);
+      document.getElementById(`tab-${next}`).focus();
+    });
+
+    // Control Center 2x2 Bento Quick Routing & Actions
+    document.getElementById('tile-no-spend').addEventListener('click', () => {
+      if (elNoSpend.checked) {
+        confirmSpendDialog.showModal();
+      } else {
+        elNoSpend.checked = true;
+        void savePartialConfig({ noSpend: true }, '已开启 --no-spend 只读保护（需重载 MCP 生效）');
+      }
+    });
+    document.getElementById('tile-proxy').addEventListener('click', () => activateTab('network'));
+    document.getElementById('tile-img-model').addEventListener('click', () => activateTab('models'));
+    document.getElementById('tile-vid-model').addEventListener('click', () => activateTab('models'));
+
+    function stopLoginPolling() {
+      if (loginPollTimer) {
+        clearInterval(loginPollTimer);
+        loginPollTimer = null;
+      }
+    }
+
+    function startLoginPolling() {
+      if (loginPollTimer) return;
+      const poll = async () => {
+        try {
+          const res = await callApi('/api/auth/login/status');
+          if (!res?.ok || !res.login) return;
+          state.loginState = res.login;
+          if (state.snapshot) state.snapshot.login = res.login;
+          renderAuthControls();
+
+          if (res.login.status !== 'running') {
+            stopLoginPolling();
+            if (res.login.id && res.login.id !== state.lastHandledLoginId) {
+              state.lastHandledLoginId = res.login.id;
+              if (res.login.status === 'succeeded') {
+                await refreshAll(false, false);
+                announceToast('Google Flow 登录成功，正在后台同步 Veo 积分...');
+                void refreshAll(true, false);
+              } else if (res.login.status === 'failed') {
+                announceToast(res.login.message || '登录未完成');
+              } else if (res.login.status === 'cancelled') {
+                announceToast('已取消本次登录');
+              }
+            }
+          }
+        } catch {}
+      };
+      loginPollTimer = setInterval(() => { void poll(); }, 1500);
+    }
+
+    async function refreshAll(refreshLive = true, syncForm = false, { forceEnv = false } = {}) {
+      const btn = document.getElementById('btn-refresh-all');
+      const icon = document.getElementById('btn-refresh-icon');
+      state.loading = true;
+      btn.disabled = true;
+      icon.classList.add('ap-spin');
+      if (refreshLive && state.snapshot) renderChrome();
+      try {
+        const snap = await callApi('/api/sync', { refresh: refreshLive, forceEnv });
+        state.loading = false;
+        state.snapshot = snap;
+        state.loginState = snap?.login || null;
+        if (!state.savedConfig || syncForm) {
+          applyConfigToControls(snap.config, { preserveDirtyText: state.dirty && !syncForm });
+        }
+        if (snap?.media?.items) state.mediaItems = snap.media.items;
+        renderChrome();
+        if (state.loginState?.status === 'running') {
+          startLoginPolling();
+        }
+      } catch (err) {
+        state.loading = false;
+        if (state.snapshot) renderChrome();
+        announceToast('同步失败：' + (err?.message || err));
+      } finally {
+        state.loading = false;
+        btn.disabled = false;
+        icon.classList.remove('ap-spin');
+      }
+    }
+
+    // Immediate Auto-Save Controls
+    elNoSpend.addEventListener('change', () => {
+      if (!elNoSpend.checked) {
+        confirmSpendDialog.showModal();
+      } else {
+        void savePartialConfig({ noSpend: true }, '已开启 --no-spend 只读保护（需重载 MCP 生效）');
+      }
+    });
+
+    confirmSpendDialog.addEventListener('close', () => {
+      const rv = confirmSpendDialog.returnValue;
+      confirmSpendDialog.returnValue = '';
+      if (rv === 'unlock') {
+        elNoSpend.checked = false;
+        void savePartialConfig({ noSpend: false }, '已允许 Veo 扣费（请重载 MCP 生效）');
+      } else {
+        elNoSpend.checked = true;
+        syncFormInteractivity();
+      }
+    });
+
+    for (const r of document.querySelectorAll('input[name="browserVisibility"]')) {
+      r.addEventListener('change', () => {
+        if (r.checked) void savePartialConfig({ browserVisibility: r.value }, `浏览器模式已切为 ${r.value}`);
+      });
+    }
+
+    for (const r of document.querySelectorAll('input[name="proxyMode"]')) {
+      r.addEventListener('change', () => {
+        if (!r.checked) return;
+        syncFormInteractivity();
+        validateField(elProxyUrl);
+        if (r.value === 'custom') {
+          elProxyUrl.focus();
+          setDirty(true);
+        } else {
+          void savePartialConfig({ proxyMode: r.value }, `代理策略已切为 ${r.value}`);
+        }
+      });
+    }
+
+    // Floating Save Bar for Text Inputs
+    for (const input of [elMaxCredits, elProject, elProfile, elProxyUrl, elJitter, elOutputDir, elGflowBin]) {
+      input.addEventListener('input', () => {
+        if (input === elMaxCredits) setFieldError(elMaxCredits, document.getElementById('err-max-credits'), '');
+        if (input === elProxyUrl) setFieldError(elProxyUrl, document.getElementById('err-proxy-url'), '');
+        if (input === elJitter) setFieldError(elJitter, document.getElementById('err-jitter'), '');
+        syncFormInteractivity();
+        setDirty(true);
+      });
+      input.addEventListener('blur', () => {
+        if (input.value.trim() || input.hasAttribute('aria-invalid')) validateField(input);
+      });
+    }
+
+    document.getElementById('btn-reset-form').addEventListener('click', () => {
+      applyConfigToControls(state.savedConfig, { preserveDirtyText: false });
+      announceToast('已还原文本修改');
+    });
+
+    document.getElementById('btn-save-form').addEventListener('click', async () => {
+      if (state.saving) return;
+      const checks = [elMaxCredits, elProxyUrl, elJitter];
+      let firstInvalid = null;
+      for (const field of checks) {
+        if (!validateField(field) && !firstInvalid) firstInvalid = field;
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+      const btn = document.getElementById('btn-save-form');
+      btn.disabled = true;
+      try {
+        const ok = await savePartialConfig(readTextDraftValues(), '配置已保存');
+        if (ok) setDirty(false);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Header, Auth, Integration & Media Actions
+    document.getElementById('btn-refresh-all').addEventListener('click', () => { void refreshAll(true, false); });
+    document.getElementById('btn-open-repo').addEventListener('click', () => { void callApi('/api/open-url', { url: 'https://github.com/ffroliva/gflow-cli' }); });
+    document.getElementById('btn-dismiss-banner').addEventListener('click', () => { document.getElementById('mcp-reload-banner').hidden = true; });
+    document.getElementById('btn-copy-mcp').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('mcp-preview-code').textContent || '');
+      announceToast('已复制 MCP 启动参数');
+    });
+
+    document.getElementById('btn-kpi-credits').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-kpi-credits');
+      const svg = btn.querySelector('svg');
+      btn.disabled = true;
+      svg?.classList.add('ap-spin');
+      try {
+        const res = await callApi('/api/credits', { profile: elProfile.value.trim() });
+        if (state.snapshot) {
+          state.snapshot.credits = res;
+          if (res?.auth) state.snapshot.auth = res.auth;
+        }
+        renderChrome();
+        announceToast(res?.ok ? 'Veo 积分已更新' : ('积分查询失败：' + (res?.error || res?.code || 'unknown')));
+      } finally {
+        btn.disabled = false;
+        svg?.classList.remove('ap-spin');
+      }
+    });
+
+    document.getElementById('btn-auth-login').addEventListener('click', async () => {
+      const res = await callApi('/api/auth/login', { profile: elProfile.value.trim() });
+      if (res?.ok) {
+        state.loginState = res.login || null;
+        if (state.snapshot) state.snapshot.login = state.loginState;
+        renderAuthControls();
+        startLoginPolling();
+        announceToast(res.alreadyRunning ? 'Chrome 登录窗口已在运行中' : '已打开 Chrome，登录完成后将自动关闭并同步');
+      } else {
+        announceToast('启动失败：' + (res?.error || 'unknown'));
+      }
+    });
+
+    document.getElementById('btn-auth-cancel').addEventListener('click', async () => {
+      const res = await callApi('/api/auth/login/cancel');
+      stopLoginPolling();
+      if (res?.login) {
+        state.loginState = res.login;
+        if (state.snapshot) state.snapshot.login = res.login;
+        if (res.login.id) state.lastHandledLoginId = res.login.id;
+      }
+      renderAuthControls();
+      announceToast('已取消登录');
+    });
+
+    document.getElementById('btn-auth-renew').addEventListener('click', async () => {
+      if (state.renewing) return;
+      state.renewing = true;
+      renderAuthControls();
+      try {
+        const res = await callApi('/api/auth/renew', { profile: elProfile.value.trim() });
+        if (res?.ok) {
+          announceToast('会话已静默续期（无窗口）');
+          await refreshAll(true, false);
+        } else {
+          announceToast('静默续期失败（若已失效请点登录）：' + (res?.error || res?.code || 'unknown'));
+        }
+      } finally {
+        state.renewing = false;
+        renderAuthControls();
+      }
+    });
+
+    document.getElementById('btn-auth-check').addEventListener('click', async () => {
+      const res = await callApi('/api/auth/status', { profile: elProfile.value.trim() });
+      if (state.snapshot) state.snapshot.auth = res;
+      renderChrome();
+      announceToast(res?.ok ? 'Flow 会话有效' : ('未登录或已失效：' + (res?.error || res?.code || 'unknown')));
+    });
+
+    swQpToggle.addEventListener('change', async () => {
+      const res = await callApi('/api/quick-preview/toggle', { enabled: swQpToggle.checked });
+      if (state.snapshot) state.snapshot.overview = res;
+      renderChrome();
+      announceToast(res?.quickPreviewEnabled ? '已开启标题栏快捷预览' : '已关闭标题栏快捷预览');
+    });
+
+    swOvToggle.addEventListener('change', async () => {
+      const res = await callApi('/api/overview-embed/toggle', { enabled: swOvToggle.checked });
+      if (state.snapshot) state.snapshot.overview = res;
+      renderChrome();
+      announceToast(res?.enabled ? '已开启右侧概览小组件' : '已关闭右侧概览小组件');
+    });
+
+    for (const r of document.querySelectorAll('input[name="mediaKind"]')) {
+      r.addEventListener('change', async () => {
+        if (!r.checked) return;
+        state.mediaKind = r.value === 'videos' ? 'videos' : 'images';
+        const res = await callApi('/api/media/list', { kind: state.mediaKind, limit: 24 });
+        state.mediaItems = Array.isArray(res?.items) ? res.items : [];
+        renderMedia();
+      });
+    }
+
+    async function bootPanel() {
+      await refreshAll(false, true);
+      if (state.snapshot?.environment?.gflowFound && state.loginState?.status !== 'running') {
+        void refreshAll(true, false);
+      }
+    }
+
+    void bootPanel();
+  </script>
+</body>
+</html>

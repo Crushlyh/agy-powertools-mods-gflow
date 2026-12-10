@@ -1,0 +1,33 @@
+name: Bug Report
+description: 反馈插件异常、界面错位、MCP 或登录/续期报错
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 插件与 gflow 版本
+      placeholder: "例如：v0.4.0 / gflow-cli 0.116.0 / Antigravity 2.x"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      placeholder: "请描述具体表现、期望行为以及复现步骤（注意脱敏账号邮箱或代理凭据）"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志 / 截图
+      description: "请勿粘贴包含 Cookie、Token 或密码的内容"

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+._tmp_*
+.impeccable/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

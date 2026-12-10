@@ -1,0 +1,18 @@
+{
+  "id": "agy-powertools-mods-gflow",
+  "name": "agy-powertools-mods-gflow",
+  "author": "Crushlyh",
+  "repoUrl": "https://github.com/Crushlyh/agy-powertools-mods-gflow",
+  "releasesUrl": "https://github.com/Crushlyh/agy-powertools-mods-gflow/releases",
+  "category": "extension",
+  "summary": {
+    "zh-CN": "将 gflow-cli 接入 Antigravity 2.0：macOS 控制中心 Bento 面板、标题栏快捷预览、概览小组件、MCP 模型热切换、无黑框登录与静默续期、--no-spend 防误扣及免 TUN 代理联动。",
+    "en": "Bridge gflow-cli into Antigravity 2.0 with a macOS Control Center Bento panel, titlebar quick preview, overview widget, hot-reload model picker, silent session renewal, --no-spend guardrails, and proxy coexistence."
+  },
+  "riskNote": {
+    "zh-CN": "社区独立维护。仅通过 shell:false 调用本机已安装的 gflow-cli；底层通过用户自有 Chrome 会话驱动 Google Flow 非公开接口，存在 Veo 积分消耗及 Google ToS/WAF 风控风险。不修改 app.asar、Powertools 文件或系统钥匙串。",
+    "en": "Independently maintained by the community. Spawns locally installed gflow-cli with shell:false; gflow-cli drives Google Flow's unofficial surface via your own Chrome profile, carrying Veo credit spend and Google ToS/WAF risks. Never modifies app.asar, Powertools files, or OS keyrings."
+  },
+  "legacyCompatible": false,
+  "recommendedNaming": "agy-powertools-mods-*"
+}
