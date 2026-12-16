@@ -7,7 +7,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runInstall } from '../scripts/install.mjs';
-import { buildInjectedScript, isHubTarget } from '../sidecars/gflow/native-overview.mjs';
+import { buildInjectedScript, isHubTarget, isLoopbackHubPage } from '../sidecars/gflow/native-overview.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -123,14 +123,22 @@ test('sidecar index.html and native-overview injected script meet v0.4.0 UI & po
 
   const injected = buildInjectedScript('https://127.0.0.1:443');
   new vm.Script(injected, { filename: 'injected-overview.js' });
-  assert.equal(injected.includes('0.6.3'), true, 'injected script version should be 0.6.3');
+  assert.equal(injected.includes('0.7.0'), true, 'injected script version should be 0.7.0');
+  assert.equal(injected.includes('agy-titlebar-quick-trigger'), true);
+  assert.equal(injected.includes('overview-panel-host'), true);
+  assert.equal(injected.includes('popstate') && injected.includes('hashchange'), true);
+  assert.equal(injected.includes('overview.reportMount'), true);
   assert.equal(injected.includes('no-drag'), true, 'titlebar trigger must disable Electron window dragging');
   assert.equal(injected.includes('position-area'), false, 'injected script must not use position-area');
   assert.equal(injected.includes('inset: auto !important'), false, 'injected CSS must not override left/top with inset: auto !important');
   assert.equal(injected.includes("setProperty('left'") && injected.includes("setProperty('top'"), true);
 });
 
-test('isHubTarget accepts Antigravity v2.40+ HTTP loopback Hub targets and rejects unsafe targets', () => {
+test('isHubTarget and isLoopbackHubPage accept Antigravity v2.40+ HTTP loopback Hub targets and reject unsafe targets', () => {
+  assert.equal(isLoopbackHubPage({ type: 'page', url: 'http://127.0.0.1:52518/new-route' }), true);
+  assert.equal(isLoopbackHubPage({ type: 'page', url: 'http://127.0.0.1/new-route' }), false);
+  assert.equal(isLoopbackHubPage({ type: 'iframe', url: 'http://127.0.0.1:52518/c/abc' }), false);
+
   assert.equal(isHubTarget({ type: 'page', url: 'http://127.0.0.1:52518/c/abc', title: '' }), true);
   assert.equal(isHubTarget({ type: 'page', url: 'http://localhost:52518/plugins', title: '' }), true);
   assert.equal(isHubTarget({ type: 'page', url: 'http://127.0.0.1:52518/', title: 'Antigravity' }), true);

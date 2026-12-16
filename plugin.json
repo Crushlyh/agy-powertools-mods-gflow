@@ -1,7 +1,7 @@
 {
   "name": "agy-powertools-mods-gflow",
   "displayName": "Google Flow 伴生扩展 (gflow)",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "author": "Crushlyh",
   "description": "Bridge gflow-cli into Antigravity 2.0 with Powertools proxy coexistence, --no-spend credit guardrails, native panel, overview card, and adapted skills.",
   "logo": "assets/logo.svg",

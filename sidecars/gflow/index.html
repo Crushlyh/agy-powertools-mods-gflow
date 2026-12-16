@@ -2292,7 +2292,16 @@
       const portPill = document.getElementById('ov-port-pill');
       portPill.className = 'ap-pill ' + (ov.portFound ? 'ok' : 'warn');
       document.getElementById('ov-port-text').textContent = ov.portFound ? '调试端口就绪' : '端口未开';
-      document.getElementById('ov-attached-text').textContent = `窗口: ${ov.attachedCount || 0}`;
+      const ovAttachedEl = document.getElementById('ov-attached-text');
+      const statusParts = [`窗口: ${ov.attachedCount || 0}`];
+      if ((ov.attachedCount || 0) > 0) {
+        if (ov.quickMounted) statusParts.push('标题栏就位');
+        else if (ov.quickPreviewEnabled !== false) statusParts.push('标题栏待挂载');
+        if (ov.overviewMounted) statusParts.push('概览就位');
+        else if (ov.enabled) statusParts.push('概览待挂载');
+      }
+      ovAttachedEl.textContent = statusParts.join(' · ');
+      ovAttachedEl.title = `标题栏锚点: ${ov.quickAnchor || '-'} | 概览锚点: ${ov.overviewAnchor || '-'}`;
       swQpToggle.checked = ov.quickPreviewEnabled !== false;
       swOvToggle.checked = Boolean(ov.enabled);
 

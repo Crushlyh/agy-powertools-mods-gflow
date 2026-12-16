@@ -428,12 +428,23 @@ async function getOverviewStatus({ refreshShortcuts = false } = {}) {
   const sc = cachedOverviewShortcuts;
   const stats = overviewIntegration
     ? overviewIntegration.getStats()
-    : { portFound: fs.existsSync(getDevToolsPortFile()), attachedCount: 0 };
+    : {
+        portFound: fs.existsSync(getDevToolsPortFile()),
+        attachedCount: 0,
+        quickMounted: false,
+        quickAnchor: '',
+        overviewMounted: false,
+        overviewAnchor: '',
+      };
   return {
     enabled: Boolean(cfg.overviewEmbedEnabled),
     quickPreviewEnabled: cfg.titlebarQuickPreview !== false,
     portFound: Boolean(stats.portFound),
     attachedCount: Number(stats.attachedCount || 0),
+    quickMounted: Boolean(stats.quickMounted),
+    quickAnchor: stats.quickAnchor || '',
+    overviewMounted: Boolean(stats.overviewMounted),
+    overviewAnchor: stats.overviewAnchor || '',
     supported: Boolean(sc.supported),
     platform: sc.platform || process.platform,
     shortcutCount: Number(sc.shortcutCount || 0),
@@ -443,7 +454,30 @@ async function getOverviewStatus({ refreshShortcuts = false } = {}) {
   };
 }
 
+async function reconcileOverviewShortcutsOnBoot() {
+  const cfg = loadConfig();
+  if (!cfg.overviewEmbedEnabled && cfg.titlebarQuickPreview === false) return;
+  try {
+    const sc = await inspectOverviewShortcuts();
+    cachedOverviewShortcuts = sc;
+    // If an app update wiped --remote-debugging-port=0 from all regular shortcuts, heal them silently
+    if (sc?.supported && sc.shortcutCount > 0 && sc.patchedCount === 0) {
+      const res = await setOverviewShortcutsEnabled(true);
+      if (Array.isArray(res?.changedPaths) && res.changedPaths.length > 0) {
+        saveConfig({
+          overviewPatchedBySelf: [...new Set([...(cfg.overviewPatchedBySelf || []), ...res.changedPaths])],
+        });
+        cachedOverviewShortcuts = await inspectOverviewShortcuts().catch(() => sc);
+      }
+    }
+  } catch {
+    // Non-fatal best-effort boot reconciliation
+  }
+}
+
 startOverviewIfNeeded();
+const bootHealTimer = setTimeout(() => { void reconcileOverviewShortcutsOnBoot(); }, 1500);
+bootHealTimer.unref?.();
 
 for (const sig of ['SIGINT', 'SIGTERM']) {
   process.on(sig, async () => {

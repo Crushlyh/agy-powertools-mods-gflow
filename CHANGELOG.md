@@ -2,6 +2,15 @@
 
 All notable changes to `agy-powertools-mods-gflow` are documented in this file.
 
+## [0.4.2] - 2026-12-16
+
+### Added
+- **Upgrade-Immunity Hardening (`native-overview.mjs` `0.7.0`, `main.mjs`)**:
+  - Multi-tier resilient anchor discovery: follows Powertools (`agy-titlebar-quick-trigger`) first, degrades across standard titlebar/overview `data-testid` anchors (`titlebar-more-actions`, `toggle-overview-panel`, `toggle-aux-sidebar`, `overview-panel-host`), and falls back to top-right action clusters.
+  - Added DOM-signature fallback probing (`isLoopbackHubPage`) when Antigravity changes Hub routes/titles, plus automatic CDP client reset when `DevToolsActivePort` changes.
+  - Added coalesced `requestAnimationFrame` + SPA route (`popstate` / `hashchange` / `visibilitychange`) + 3s health-check re-mount, and live mount telemetry (`ov-attached-text`) in the sidecar panel.
+  - Added non-blocking boot shortcut reconciliation (`reconcileOverviewShortcutsOnBoot`) to automatically restore `--remote-debugging-port=0` on self-managed shortcuts if wiped by an Antigravity updater.
+
 ## [0.4.1] - 2026-12-16
 
 ### Fixed

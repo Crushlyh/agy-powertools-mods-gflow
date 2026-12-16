@@ -25,11 +25,19 @@ export function isLoopbackHubUrl(url) {
     (url.protocol === 'https:' || (url.protocol === 'http:' && Number(url.port) > 0));
 }
 
-export function isHubTarget(target) {
+export function isLoopbackHubPage(target) {
   if (target?.type !== 'page') return false;
   try {
+    return isLoopbackHubUrl(new URL(target.url));
+  } catch {
+    return false;
+  }
+}
+
+export function isHubTarget(target) {
+  if (!isLoopbackHubPage(target)) return false;
+  try {
     const url = new URL(target.url);
-    if (!isLoopbackHubUrl(url)) return false;
     return HUB_TITLE_RE.test(target.title || '') ||
       HUB_PATH_RE.test(url.pathname) ||
       AUTH_SCREEN_PATH_RE.test(url.pathname);
@@ -102,7 +110,7 @@ function connectCdp(url) {
 }
 
 export function buildInjectedScript(origin) {
-  const version = '0.6.3';
+  const version = '0.7.0';
   return `(() => {
   if (location.origin !== ${JSON.stringify(origin)} || window !== window.top) return;
   if (globalThis.__ptmodGflowOverview?.version === ${JSON.stringify(version)} && globalThis.__ptmodGflowOverview?.active) return;
@@ -1191,9 +1199,89 @@ export function buildInjectedScript(origin) {
     }
   }
 
+  let quickAnchorName = '';
+  let overviewAnchorName = '';
+  let lastMountSig = '';
+  let mountRafId = 0;
+
+  function findTitlebarAnchor() {
+    const ptQuick = document.querySelector('[data-testid="agy-titlebar-quick-trigger"]');
+    if (ptQuick) {
+      let cur = ptQuick;
+      while (cur && cur.parentElement && cur.parentElement.childElementCount < 2) {
+        cur = cur.parentElement;
+      }
+      const p = cur?.parentElement;
+      if (p) {
+        let directChild = ptQuick;
+        while (directChild && directChild.parentElement !== p) directChild = directChild.parentElement;
+        if (directChild && directChild.parentElement === p) {
+          return { parent: p, insertBeforeEl: directChild, anchorName: 'powertools-quick' };
+        }
+      }
+    }
+
+    const candidates = [
+      ['titlebar-more-actions', '[data-testid="titlebar-more-actions"]'],
+      ['toggle-overview-panel', '[data-testid="toggle-overview-panel"]'],
+      ['toggle-aux-sidebar', '[data-testid="toggle-aux-sidebar"]'],
+    ];
+    for (const [name, sel] of candidates) {
+      const node = document.querySelector(sel);
+      if (node?.parentElement) {
+        return { parent: node.parentElement, insertBeforeEl: node, anchorName: name };
+      }
+    }
+
+    // Generic resilient fallback: top-bar right-side action cluster with >=2 buttons
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+    const headers = document.querySelectorAll('header, [role="banner"], [data-testid*="titlebar"]');
+    for (const hdr of headers) {
+      const btns = hdr.querySelectorAll('button');
+      for (const btn of btns) {
+        if (btn.closest('[data-agy-ext-root]')) continue;
+        const rect = btn.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0 || rect.top < 0 || rect.top >= 56 || rect.right < vw * 0.55) continue;
+        const p = btn.parentElement;
+        if (!p || p.querySelectorAll('button').length < 2) continue;
+        return { parent: p, insertBeforeEl: btn, anchorName: 'titlebar-fallback' };
+      }
+    }
+    return null;
+  }
+
+  function findOverviewContainer() {
+    const candidates = [
+      ['overview-panel', '[data-testid="overview-panel"]'],
+      ['overview-panel-host', '[data-testid="overview-panel-host"]'],
+      ['overview-panel-host-overlay', '[data-testid="overview-panel-host-overlay"]'],
+    ];
+    for (const [name, sel] of candidates) {
+      const node = document.querySelector(sel);
+      if (!node) continue;
+      const container = name === 'overview-panel' ? (node.parentElement || node) : node;
+      if (container) return { container, anchorName: name };
+    }
+    return null;
+  }
+
+  function reportMountState() {
+    const payload = {
+      quickMounted: Boolean(quickMountEl?.isConnected),
+      quickAnchor: quickMountEl?.isConnected ? quickAnchorName : '',
+      overviewMounted: Boolean(mountEl?.isConnected),
+      overviewAnchor: mountEl?.isConnected ? overviewAnchorName : '',
+    };
+    const sig = JSON.stringify(payload);
+    if (sig === lastMountSig) return;
+    lastMountSig = sig;
+    callHost('overview.reportMount', payload).catch(() => {});
+  }
+
   function ensureQuickMounted() {
     const enabled = snapshot?.config?.titlebarQuickPreview !== false;
     if (!enabled) {
+      quickAnchorName = '';
       if (quickOpen) setPopoverOpen(false);
       if (quickMountEl) { quickMountEl.remove(); quickMountEl = null; triggerBtnEl = null; }
       if (popoverResizeObserver) { popoverResizeObserver.disconnect(); popoverResizeObserver = null; }
@@ -1201,19 +1289,13 @@ export function buildInjectedScript(origin) {
       return;
     }
 
-    const baseAnchor = document.querySelector('[data-testid="titlebar-more-actions"]')
-      || document.querySelector('[data-testid="toggle-overview-panel"]')
-      || document.querySelector('[data-testid="toggle-aux-sidebar"]');
-    const parent = baseAnchor?.parentElement;
-    if (!parent) return;
-
-    let insertBeforeEl = baseAnchor;
-    const ptQuick = parent.querySelector('[data-testid="agy-titlebar-quick-trigger"]');
-    if (ptQuick) {
-      let cur = ptQuick;
-      while (cur && cur.parentElement !== parent) cur = cur.parentElement;
-      if (cur && cur.parentElement === parent) insertBeforeEl = cur;
+    const found = findTitlebarAnchor();
+    if (!found) {
+      quickAnchorName = '';
+      return;
     }
+    const { parent, insertBeforeEl, anchorName } = found;
+    quickAnchorName = anchorName;
 
     if (!quickMountEl || !quickMountEl.isConnected || quickMountEl.parentElement !== parent) {
       if (quickMountEl) quickMountEl.remove();
@@ -1275,16 +1357,24 @@ export function buildInjectedScript(origin) {
 
     const overviewEnabled = Boolean(snapshot?.config?.overviewEmbedEnabled);
     if (!overviewEnabled) {
+      overviewAnchorName = '';
       if (mountEl) {
         mountEl.remove();
         mountEl = null;
       }
+      reportMountState();
       return;
     }
 
-    const overview = document.querySelector('[data-testid="overview-panel"]');
-    const container = overview?.parentElement || overview;
-    if (!container) return;
+    const foundOv = findOverviewContainer();
+    if (!foundOv) {
+      overviewAnchorName = '';
+      reportMountState();
+      return;
+    }
+    const { container, anchorName } = foundOv;
+    overviewAnchorName = anchorName;
+
     if (!mountEl || !mountEl.isConnected || mountEl.parentElement !== container) {
       if (mountEl) mountEl.remove();
       mountEl = document.createElement('div');
@@ -1293,15 +1383,31 @@ export function buildInjectedScript(origin) {
       container.appendChild(mountEl);
       renderOverviewCard();
     }
+    reportMountState();
   }
 
-  const observer = new MutationObserver(() => ensureMounted());
+  function scheduleEnsureMounted() {
+    if (mountRafId) return;
+    mountRafId = requestAnimationFrame(() => {
+      mountRafId = 0;
+      ensureMounted();
+    });
+  }
+
+  const observer = new MutationObserver(() => scheduleEnsureMounted());
   observer.observe(document.body, { childList: true, subtree: true });
   document.addEventListener('pointerdown', onDocPointerDown);
   document.addEventListener('keydown', onDocKeyDown);
+  document.addEventListener('visibilitychange', scheduleEnsureMounted);
+  window.addEventListener('popstate', scheduleEnsureMounted);
+  window.addEventListener('hashchange', scheduleEnsureMounted);
   window.addEventListener('resize', positionPopover);
   ensureMounted();
   void refresh(false);
+
+  const mountWatchTimer = setInterval(() => {
+    ensureMounted();
+  }, 3000);
 
   const timer = setInterval(() => {
     ensureMounted();
@@ -1315,10 +1421,15 @@ export function buildInjectedScript(origin) {
     dispose() {
       this.active = false;
       observer.disconnect();
+      if (mountRafId) { cancelAnimationFrame(mountRafId); mountRafId = 0; }
+      clearInterval(mountWatchTimer);
       clearInterval(timer);
       stopLoginPoll();
       document.removeEventListener('pointerdown', onDocPointerDown);
       document.removeEventListener('keydown', onDocKeyDown);
+      document.removeEventListener('visibilitychange', scheduleEnsureMounted);
+      window.removeEventListener('popstate', scheduleEnsureMounted);
+      window.removeEventListener('hashchange', scheduleEnsureMounted);
       window.removeEventListener('resize', positionPopover);
       if (popoverResizeObserver) { popoverResizeObserver.disconnect(); popoverResizeObserver = null; }
       for (const p of pending.values()) clearTimeout(p.timer);
@@ -1336,8 +1447,28 @@ export function buildInjectedScript(origin) {
 export function startNativeOverviewIntegration(handlers) {
   const portFile = getDevToolsPortFile();
   const clients = new Map();
+  const verifiedFallbackIds = new Set();
+  let lastPort = 0;
+  let mountState = { quickMounted: false, quickAnchor: '', overviewMounted: false, overviewAnchor: '' };
   let polling = false;
   let stopped = false;
+
+  async function probeDomSignature(target) {
+    let client;
+    try {
+      client = await connectCdp(target.webSocketDebuggerUrl);
+      await client.send('Runtime.enable');
+      const evalRes = await client.send('Runtime.evaluate', {
+        expression: `Boolean(document.querySelector('[data-testid="overview-panel"],[data-testid="overview-panel-host"],[data-testid="titlebar-more-actions"],[data-testid="agy-titlebar-quick-trigger"],[data-testid="toggle-overview-panel"],[data-testid="toggle-aux-sidebar"]'))`,
+        returnByValue: true,
+      });
+      return Boolean(evalRes?.result?.value);
+    } catch {
+      return false;
+    } finally {
+      try { client?.socket?.close(); } catch {}
+    }
+  }
 
   async function attach(target) {
     const origin = new URL(target.url).origin;
@@ -1368,10 +1499,21 @@ export function startNativeOverviewIntegration(handlers) {
         try { req = JSON.parse(event.params.payload); } catch { return; }
         let reply;
         try {
-          const fn = handlers?.[req.method];
-          reply = typeof fn === 'function'
-            ? await fn(req.params || {})
-            : { __bridgeError: `Unknown method: ${req.method}` };
+          if (req.method === 'overview.reportMount') {
+            const p = req.params || {};
+            mountState = {
+              quickMounted: Boolean(p.quickMounted),
+              quickAnchor: typeof p.quickAnchor === 'string' ? p.quickAnchor : '',
+              overviewMounted: Boolean(p.overviewMounted),
+              overviewAnchor: typeof p.overviewAnchor === 'string' ? p.overviewAnchor : '',
+            };
+            reply = { ok: true };
+          } else {
+            const fn = handlers?.[req.method];
+            reply = typeof fn === 'function'
+              ? await fn(req.params || {})
+              : { __bridgeError: `Unknown method: ${req.method}` };
+          }
         } catch (err) {
           reply = { __bridgeError: err?.message || String(err) };
         }
@@ -1394,17 +1536,44 @@ export function startNativeOverviewIntegration(handlers) {
     if (stopped || polling) return;
     polling = true;
     try {
-      if (!fs.existsSync(portFile)) return;
+      if (!fs.existsSync(portFile)) {
+        lastPort = 0;
+        mountState = { quickMounted: false, quickAnchor: '', overviewMounted: false, overviewAnchor: '' };
+        return;
+      }
       const port = Number(fs.readFileSync(portFile, 'utf8').split(/\r?\n/)[0]);
       if (!Number.isInteger(port) || port < 1 || port > 65535) return;
+
+      if (lastPort && port !== lastPort) {
+        for (const [id, client] of clients) {
+          clients.delete(id);
+          try { client.socket.close(); } catch {}
+        }
+        verifiedFallbackIds.clear();
+        mountState = { quickMounted: false, quickAnchor: '', overviewMounted: false, overviewAnchor: '' };
+      }
+      lastPort = port;
+
       const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(1500) });
       if (!res.ok) return;
       const list = await res.json();
       if (!Array.isArray(list)) return;
 
+      let matchedTargets = list.filter((t) => isHubTarget(t) || verifiedFallbackIds.has(t.id));
+
+      // Fallback discovery when Antigravity changes Hub URL routes/titles
+      if (matchedTargets.length === 0) {
+        for (const candidate of list) {
+          if (!isLoopbackHubPage(candidate)) continue;
+          if (await probeDomSignature(candidate)) {
+            verifiedFallbackIds.add(candidate.id);
+            matchedTargets.push(candidate);
+          }
+        }
+      }
+
       const activeIds = new Set();
-      for (const target of list) {
-        if (!isHubTarget(target)) continue;
+      for (const target of matchedTargets) {
         activeIds.add(target.id);
         if (!clients.has(target.id)) {
           await attach(target).catch(() => {});
@@ -1413,8 +1582,12 @@ export function startNativeOverviewIntegration(handlers) {
       for (const [id, client] of clients) {
         if (!activeIds.has(id)) {
           clients.delete(id);
+          verifiedFallbackIds.delete(id);
           try { client.socket.close(); } catch {}
         }
+      }
+      if (clients.size === 0) {
+        mountState = { quickMounted: false, quickAnchor: '', overviewMounted: false, overviewAnchor: '' };
       }
     } catch {
       // Transient CDP unavailability is expected during window restarts
@@ -1431,7 +1604,9 @@ export function startNativeOverviewIntegration(handlers) {
     getStats() {
       return {
         portFound: fs.existsSync(portFile),
+        port: lastPort || 0,
         attachedCount: clients.size,
+        ...mountState,
       };
     },
     async stop() {
