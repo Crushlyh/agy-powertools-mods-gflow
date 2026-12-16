@@ -2,6 +2,11 @@
 
 All notable changes to `agy-powertools-mods-gflow` are documented in this file.
 
+## [0.4.3] - 2026-12-16
+
+### Fixed
+- **Overview Widget Layout Fix (`native-overview.mjs` `0.7.1`)**: Removed `[data-testid="overview-panel-host"]` fallback and `parentElement` wrapping so the mini-widget mounts strictly inside `[data-testid="overview-panel"]` only while the panel is visibly open (`>= 140x80px`), and unmounts cleanly when closed so it never overlays the conversation view.
+
 ## [0.4.2] - 2026-12-16
 
 ### Added

@@ -123,9 +123,9 @@ test('sidecar index.html and native-overview injected script meet v0.4.0 UI & po
 
   const injected = buildInjectedScript('https://127.0.0.1:443');
   new vm.Script(injected, { filename: 'injected-overview.js' });
-  assert.equal(injected.includes('0.7.0'), true, 'injected script version should be 0.7.0');
+  assert.equal(injected.includes('0.7.1'), true, 'injected script version should be 0.7.1');
   assert.equal(injected.includes('agy-titlebar-quick-trigger'), true);
-  assert.equal(injected.includes('overview-panel-host'), true);
+  assert.equal(injected.includes('overview-panel-host'), false, 'overview widget must not mount onto outer conversation layout host');
   assert.equal(injected.includes('popstate') && injected.includes('hashchange'), true);
   assert.equal(injected.includes('overview.reportMount'), true);
   assert.equal(injected.includes('no-drag'), true, 'titlebar trigger must disable Electron window dragging');

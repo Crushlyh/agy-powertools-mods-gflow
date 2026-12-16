@@ -1,6 +1,6 @@
 {
   "name": "agy-powertools-mods-gflow",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "type": "module",
   "description": "Community companion mod bridging gflow-cli into Antigravity 2.0 with a macOS Control Center panel, titlebar quick preview, overview widget, hot-reload model selection, and --no-spend guardrails.",

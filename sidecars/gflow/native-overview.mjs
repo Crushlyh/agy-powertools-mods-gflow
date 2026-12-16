@@ -110,7 +110,7 @@ function connectCdp(url) {
 }
 
 export function buildInjectedScript(origin) {
-  const version = '0.7.0';
+  const version = '0.7.1';
   return `(() => {
   if (location.origin !== ${JSON.stringify(origin)} || window !== window.top) return;
   if (globalThis.__ptmodGflowOverview?.version === ${JSON.stringify(version)} && globalThis.__ptmodGflowOverview?.active) return;
@@ -1251,18 +1251,13 @@ export function buildInjectedScript(origin) {
   }
 
   function findOverviewContainer() {
-    const candidates = [
-      ['overview-panel', '[data-testid="overview-panel"]'],
-      ['overview-panel-host', '[data-testid="overview-panel-host"]'],
-      ['overview-panel-host-overlay', '[data-testid="overview-panel-host-overlay"]'],
-    ];
-    for (const [name, sel] of candidates) {
-      const node = document.querySelector(sel);
-      if (!node) continue;
-      const container = name === 'overview-panel' ? (node.parentElement || node) : node;
-      if (container) return { container, anchorName: name };
-    }
-    return null;
+    const panel = document.querySelector('[data-testid="overview-panel"]');
+    if (!panel || !panel.isConnected) return null;
+    const cs = typeof getComputedStyle === 'function' ? getComputedStyle(panel) : null;
+    if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return null;
+    const rect = panel.getBoundingClientRect();
+    if (rect.width < 140 || rect.height < 80) return null;
+    return { container: panel, anchorName: 'overview-panel' };
   }
 
   function reportMountState() {
@@ -1369,6 +1364,10 @@ export function buildInjectedScript(origin) {
     const foundOv = findOverviewContainer();
     if (!foundOv) {
       overviewAnchorName = '';
+      if (mountEl) {
+        mountEl.remove();
+        mountEl = null;
+      }
       reportMountState();
       return;
     }
@@ -1459,7 +1458,7 @@ export function startNativeOverviewIntegration(handlers) {
       client = await connectCdp(target.webSocketDebuggerUrl);
       await client.send('Runtime.enable');
       const evalRes = await client.send('Runtime.evaluate', {
-        expression: `Boolean(document.querySelector('[data-testid="overview-panel"],[data-testid="overview-panel-host"],[data-testid="titlebar-more-actions"],[data-testid="agy-titlebar-quick-trigger"],[data-testid="toggle-overview-panel"],[data-testid="toggle-aux-sidebar"]'))`,
+        expression: `Boolean(document.querySelector('[data-testid="overview-panel"],[data-testid="titlebar-more-actions"],[data-testid="agy-titlebar-quick-trigger"],[data-testid="toggle-overview-panel"],[data-testid="toggle-aux-sidebar"]'))`,
         returnByValue: true,
       });
       return Boolean(evalRes?.result?.value);
