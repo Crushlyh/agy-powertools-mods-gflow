@@ -2,6 +2,11 @@
 
 All notable changes to `agy-powertools-mods-gflow` are documented in this file.
 
+## [0.4.1] - 2026-12-16
+
+### Fixed
+- **Antigravity v2.40+ / v2.41.1 Compatibility (`native-overview.mjs` `0.6.3`)**: Added `isLoopbackHubUrl()` and updated `isHubTarget()` to accept Antigravity `v2.40+` dynamic-port `http://127.0.0.1:<port>` Hub targets (in addition to legacy `https://`), `/plugins` routes, and onboarding/login screens, restoring the titlebar quick preview button and right-side overview mini-widget.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

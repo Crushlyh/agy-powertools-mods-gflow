@@ -16,21 +16,23 @@ export function getDevToolsPortFile() {
 }
 
 const HUB_TITLE_RE = /(?:(?:^| - |\(\d+\) )Antigravity(?:\s*(?:\([^)]+\)|\[[^\]]+\]))?|(?:\s|^)(?:\((?:SSH|WSL):\s*[^)]+\)|\[(?:SSH|WSL):\s*[^\]]+\]))$/;
-const HUB_PATH_RE = /^\/(?:c\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}|powertools|customizations|automations)(?:\/|$)/;
+const HUB_PATH_RE = /^\/(?:c\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}|powertools|customizations|plugins|automations)(?:\/|$)/;
+const AUTH_SCREEN_PATH_RE = /^\/(?:onboarding|login|signin|welcome)(?:\/|$)/;
 
-function isLoopbackHttpsPage(target) {
-  try {
-    const url = new URL(target.url);
-    return target.type === 'page' && url.protocol === 'https:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
-  } catch {
-    return false;
-  }
+export function isLoopbackHubUrl(url) {
+  return !url.username && !url.password &&
+    ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) &&
+    (url.protocol === 'https:' || (url.protocol === 'http:' && Number(url.port) > 0));
 }
 
-function isHubTarget(target) {
-  if (!isLoopbackHttpsPage(target)) return false;
+export function isHubTarget(target) {
+  if (target?.type !== 'page') return false;
   try {
-    return HUB_TITLE_RE.test(target.title || '') || HUB_PATH_RE.test(new URL(target.url).pathname);
+    const url = new URL(target.url);
+    if (!isLoopbackHubUrl(url)) return false;
+    return HUB_TITLE_RE.test(target.title || '') ||
+      HUB_PATH_RE.test(url.pathname) ||
+      AUTH_SCREEN_PATH_RE.test(url.pathname);
   } catch {
     return false;
   }
@@ -100,7 +102,7 @@ function connectCdp(url) {
 }
 
 export function buildInjectedScript(origin) {
-  const version = '0.6.2';
+  const version = '0.6.3';
   return `(() => {
   if (location.origin !== ${JSON.stringify(origin)} || window !== window.top) return;
   if (globalThis.__ptmodGflowOverview?.version === ${JSON.stringify(version)} && globalThis.__ptmodGflowOverview?.active) return;

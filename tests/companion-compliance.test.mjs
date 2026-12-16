@@ -7,7 +7,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runInstall } from '../scripts/install.mjs';
-import { buildInjectedScript } from '../sidecars/gflow/native-overview.mjs';
+import { buildInjectedScript, isHubTarget } from '../sidecars/gflow/native-overview.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -123,10 +123,23 @@ test('sidecar index.html and native-overview injected script meet v0.4.0 UI & po
 
   const injected = buildInjectedScript('https://127.0.0.1:443');
   new vm.Script(injected, { filename: 'injected-overview.js' });
+  assert.equal(injected.includes('0.6.3'), true, 'injected script version should be 0.6.3');
   assert.equal(injected.includes('no-drag'), true, 'titlebar trigger must disable Electron window dragging');
   assert.equal(injected.includes('position-area'), false, 'injected script must not use position-area');
   assert.equal(injected.includes('inset: auto !important'), false, 'injected CSS must not override left/top with inset: auto !important');
   assert.equal(injected.includes("setProperty('left'") && injected.includes("setProperty('top'"), true);
+});
+
+test('isHubTarget accepts Antigravity v2.40+ HTTP loopback Hub targets and rejects unsafe targets', () => {
+  assert.equal(isHubTarget({ type: 'page', url: 'http://127.0.0.1:52518/c/abc', title: '' }), true);
+  assert.equal(isHubTarget({ type: 'page', url: 'http://localhost:52518/plugins', title: '' }), true);
+  assert.equal(isHubTarget({ type: 'page', url: 'http://127.0.0.1:52518/', title: 'Antigravity' }), true);
+  assert.equal(isHubTarget({ type: 'page', url: 'https://127.0.0.1:443/c/abc', title: '' }), true);
+
+  assert.equal(isHubTarget({ type: 'page', url: 'http://127.0.0.1/c/abc', title: '' }), false);
+  assert.equal(isHubTarget({ type: 'page', url: 'https://example.com/c/abc', title: 'Antigravity' }), false);
+  assert.equal(isHubTarget({ type: 'page', url: 'http://user:pass@127.0.0.1:52518/c/abc', title: '' }), false);
+  assert.equal(isHubTarget({ type: 'iframe', url: 'http://127.0.0.1:52518/c/abc', title: 'Antigravity' }), false);
 });
 
 test('temp installation passes Powertools scanInstalledCompanionMods with zero skipped entries', async () => {
